@@ -245,3 +245,67 @@ def test_real_ecommerce_dataset_allocation(pkg_count, fleet_size):
             )
 
 
+# ---------------------------------------------------------------------------
+# 8. Uji Perbaikan Milestone 2: Forward Checking & Batasan Operasional Minor
+# ---------------------------------------------------------------------------
+
+def test_forward_checking_active_domain_pruning():
+    """
+    Menguji bahwa Forward Checking (FC) aktif memangkas nilai domain kurir
+    selama proses penelusuran backtracking.
+    """
+    fleet = create_default_courier_fleet(3)
+    packages = generate_scenario_packages(15)
+
+    solver = CSPSolver(packages, fleet)
+    result = solver.solve(use_forward_checking=True)
+
+    assert result is not None
+    assert solver.metrics.forward_check_pruned > 0, "Forward Checking harus memangkas domain yang tidak mungkin"
+    assert solver.metrics.ac3_pruned_values > 0, "Metrik pemangkasan nilai harus tercatat positif"
+
+
+def test_volumetric_cubic_capacity_constraint():
+    """
+    Menguji penegakan batasan kapasitas volume kubikasi kendaraan (m3).
+    Paket dengan berat ringan tetapi volume melebihi boks motor harus ditolak / dialihkan.
+    """
+    # Motor matik berkapasitas 20 kg dan volume 0.065 m3
+    fleet = [
+        Courier("K_MATIK", "Siti", "Motor Matik", max_capacity_kg=20.0, max_volume_m3=0.065)
+    ]
+    # Dua paket bervolume besar (total 0.080 m3 > 0.065 m3) meskipun total berat hanya 6 kg (< 20 kg)
+    packages = [
+        Package("P_VOL1", "B", weight_kg=3.0, volume_m3=0.045),
+        Package("P_VOL2", "C", weight_kg=3.0, volume_m3=0.045),
+    ]
+
+    solver = CSPSolver(packages, fleet)
+    result = solver.solve()
+
+    assert result is None, "Solver harus menolak penugasan yang melanggar batas volume kubikasi kendaraan"
+
+
+def test_mandatory_rest_break_enforcement():
+    """
+    Menguji penerapan jeda istirahat wajib 30 menit (UU Ketenagakerjaan No. 13/2003)
+    apabila akumulasi jam kerja melebihi 4.0 jam.
+    """
+    fleet = [
+        Courier("K_CURIR", "Andi", "Motor Matik", max_capacity_kg=20.0, max_work_hours=8.0)
+    ]
+    # 4 paket x 1.9 jam = 7.6 jam kerja aktif.
+    # Karena > 4.0 jam, ditambah buffer istirahat 0.5 jam -> total efektif = 8.1 jam (> 8.0 jam).
+    # Harus ditolak oleh solver karena melanggar total batas kerja harian.
+    packages = [
+        Package(f"P{i}", "B", weight_kg=2.0, estimated_time_hrs=1.9)
+        for i in range(1, 5)
+    ]
+
+    solver = CSPSolver(packages, fleet)
+    result = solver.solve()
+
+    assert result is None, "Solver harus memperhitungkan jeda istirahat wajib ke dalam batas kerja legal"
+
+
+
