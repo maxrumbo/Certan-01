@@ -1,7 +1,7 @@
 [project]
 name = "certan-01"
-version = "0.2.0"
-description = "Sistem Cerdas Pengiriman Paket E-Commerce: Optimasi Rute (A* & UCS) dan Alokasi Armada Kurir (CSP AC-3 & Backtracking MRV)"
+version = "0.4.0"
+description = "Sistem Cerdas Pengiriman Paket E-Commerce: Optimasi Rute (A* & UCS), Alokasi Armada (CSP AC-3 + FC), Vector KB (ChromaDB), dan Agen ReAct + FastMCP (Gemini 2.5 Flash)"
 readme = "README.md"
 authors = [
     { name = "Maxwell Rumahorbo", email = "maxrumbo06@gmail.com" },
@@ -11,15 +11,19 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
     "chromadb>=1.5.9",
+    "fastmcp>=4.2.7",
     "folium>=0.20.0",
+    "google-genai>=3.8.0",
     "matplotlib>=3.11.2",
     "networkx>=3.0",
     "numpy>=2.4.6",
     "osmnx>=2.1.1",
     "pandas>=3.0.5",
+    "pydantic>=2.14.2",
     "pypdf>=6.21.4",
     "pytest>=9.1.1",
     "python-docx>=1.2.0",
+    "python-dotenv>=1.2.4",
     "scikit-learn>=1.9.1",
     "scipy>=1.17.1",
     "sentence-transformers>=6.2.0",

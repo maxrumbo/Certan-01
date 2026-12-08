@@ -7,16 +7,20 @@ wheels/
 *.egg-info
 .pytest_cache/
 
-# Virtual environments
+# Virtual environments & secrets
 .venv/
 cache/
+.env
+.env.local
 
 # Dokumen internal dan berkas draf laporan
 *.md
 !README.md
+!reports/m4_agent_transcripts.md
 *.docx
 *.doc
 ~$*.docx
+reports/Laprak/
 
 # Output chatbot (generated, bukan deliverable)
 reports/figures/laguboti_rute_chat_*.html
