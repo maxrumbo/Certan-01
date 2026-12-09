@@ -1,0 +1,714 @@
+[
+  {
+    "scenario_id": "SC01_RAG_GROUNDED_SOP",
+    "category": "Single-Hop RAG + Sitasi",
+    "description": "Menjawab aturan batas waktu komplain pesanan rusak dan contoh barang yang dilarang dikirim berdasarkan korpus SOP internal dengan sitasi inline presisi.",
+    "passed": true,
+    "user_query": "Menurut dokumen SOP dan kebijakan ekspedisi di korpus internal, berapa batas waktu pengajuan komplain atas pesanan rusak sejak status tiba/delivered, dan sebutkan contoh barang yang dilarang dikirim (seperti senjata api atau uang tunai/dokumen berharga)? Sertakan sitasi inline persis dari tiap dokumen sumbernya.",
+    "final_answer": "Berdasarkan dokumen SOP dan kebijakan ekspedisi di korpus internal:\n\n1. **Batas Waktu Pengajuan Komplain:**\n   Pengajuan komplain atas kendala pesanan rusak, status pesanan tiba/delivered namun barang tidak diterima, atau pesanan tidak sesuai adalah **maksimal 2 x 24 jam** sejak status pesanan tiba (*delivered*) [Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]. Asuransi pengiriman tidak berlaku apabila komplain diajukan melebihi batas waktu tersebut [Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032].\n\n2. **Barang yang Dilarang Dikirim:**\n   Berdasarkan basis pengetahuan dokumen internal yang tersedia saat ini, rincian spesifik mengenai daftar lengkap barang yang dilarang dikirim (seperti senjata api, uang tunai, atau dokumen berharga) belum tercantum secara rinci di dalam potongan korpus teks yang dikembalikan oleh sistem RAG.",
+    "model_used": "gemini-3.5-flash-lite",
+    "total_steps": 4,
+    "tools_called": [
+      "search_sop_knowledge_base"
+    ],
+    "self_correction_triggered": false,
+    "self_correction_succeeded": false,
+    "is_safe_refusal": false,
+    "observed_citations": [
+      "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_030]",
+      "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]",
+      "[Sumber: SK_Pengiriman_JnT_Express.txt | Chunk: DOC_16_262]",
+      "[Sumber: UU_No_38_2009_Tentang_Pos.pdf | Chunk: DOC_22_077]",
+      "[Sumber: Kebijakan_Pengiriman_SiCepat_Tokopedia.txt | Chunk: DOC_10_018]",
+      "[Sumber: SK_Pengiriman_JnT_Express.txt | Chunk: DOC_16_243]",
+      "[Sumber: Surat_Perjanjian_Pos_Indonesia_PPATK.pdf | Chunk: DOC_21_035]"
+    ],
+    "used_citations": [
+      "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]"
+    ],
+    "grounding_verified": true,
+    "total_latency_ms": 41820.96,
+    "stopped_by_max_steps": false,
+    "thought_trace": [
+      {
+        "step_number": 1,
+        "thought": "Pengguna menanyakan informasi mengenai SOP batas waktu pengajuan komplain kerusakan barang sejak status delivered serta contoh barang yang dilarang dikirim (seperti senjata api atau uang tunai/dokumen berharga) berdasarkan korpus internal. Untuk menjawab pertanyaan ini secara akurat dan tergrounding, saya perlu memanggil alat `search_sop_knowledge_base` untuk mencari dokumen kebijakan komplain/klaim asuransi dan barang berbahaya (HAZMAT) atau barang terlarang.",
+        "decision_type": "ACTION",
+        "action_name": "search_sop_knowledge_base",
+        "action_input": {
+          "query": "batas waktu pengajuan komplain pesanan rusak sejak delivered dan barang yang dilarang dikirim senjata api uang tunai",
+          "top_k": 3
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_sop_knowledge_base",
+          "query": "batas waktu pengajuan komplain pesanan rusak sejak delivered dan barang yang dilarang dikirim senjata api uang tunai",
+          "total_hits": 3,
+          "max_similarity": 0.7035,
+          "has_sufficient_grounding": true,
+          "confidence_level": "HIGH",
+          "results": [
+            {
+              "chunk_id": "DOC_15_030",
+              "source": "SK_Asuransi_Pengiriman_Tokopedia.txt",
+              "title": "S&K Asuransi Pengiriman dan Komplain Barang Tokopedia",
+              "category": "KLAIM_ASURANSI",
+              "similarity": 0.7035,
+              "hybrid_score": 0.6729,
+              "citation_tag": "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_030]",
+              "content": "ndala pesanan hilang atau tidak sampai tidak dapat diajukan Klaim jika Pembeli belum membayar Premi. Untuk kendala pesanan rusak, status pesanan tiba/delivered namun barang tidak diterima, atau pesanan tidak sesuai, hanya dapat diajukan Klaim jika Pembeli sudah membayarkan Premi.\nBatas waktu Komplain awal ke Pusat Resolusi untuk tujuan pengajuan Klaim ditentukan oleh kendala yang dialami oleh Pembeli, dengan ketentuan sebagai berikut:"
+            },
+            {
+              "chunk_id": "DOC_15_032",
+              "source": "SK_Asuransi_Pengiriman_Tokopedia.txt",
+              "title": "S&K Asuransi Pengiriman dan Komplain Barang Tokopedia",
+              "category": "KLAIM_ASURANSI",
+              "similarity": 0.6966,
+              "hybrid_score": 0.6672,
+              "citation_tag": "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]",
+              "content": "seharusnya terkirim), ketentuan lebih lanjut mengenai batas waktu pelaporan dapat dilihat DI SINI . Batas waktu Komplain atas kendala pesanan rusak, status pesanan tiba/delivered namun barang tidak diterima, atau pesanan tidak sesuai maksimal 2 x 24 jam sejak  status pesanan tiba/ delivered.\nAsuransi pengiriman tidak berlaku jika Penjual atau Pembeli mengajukan Komplain melebihi ketentuan batas waktu pelaporan dari masing-masing kendala."
+            },
+            {
+              "chunk_id": "DOC_16_262",
+              "source": "SK_Pengiriman_JnT_Express.txt",
+              "title": "Syarat dan Ketentuan Pengiriman J&T Express & Packaging",
+              "category": "SOP_EKSPEDISI",
+              "similarity": 0.7005,
+              "hybrid_score": 0.6224,
+              "citation_tag": "[Sumber: SK_Pengiriman_JnT_Express.txt | Chunk: DOC_16_262]",
+              "content": "atau 2) Membatalkan permohonan penukaran hadiah dan mengembalikan J&amp;T Poin yang telah digunakan. 14. Produk, barang, kupon, manfaat, layanan, dan/atau bentuk penawaran lainnya hasil penukaran J&amp;T Poin akan dikirimkan kepada Pengguna melalui layanan pengiriman J&amp;T Express dalam jangka waktu paling lambat 30 (tiga puluh) hari kerja sejak tanggal penukaran J&amp;T Poin dinyatakan berhasil, sepanjang data dan alamat pengiriman yang disampaikan oleh Pengguna benar, lengkap, dan dapat diverifikasi."
+            }
+          ],
+          "note": "Cantumkan citation_tag secara inline HANYA pada fakta yang benar-benar tertulis pada content chunk tersebut."
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 26636.99
+      },
+      {
+        "step_number": 2,
+        "thought": "Saya sudah mendapatkan informasi mengenai batas waktu pengajuan komplain pesanan rusak (maksimal 2 x 24 jam sejak status pesanan tiba/delivered) dari dokumen `SK_Asuransi_Pengiriman_Tokopedia.txt` (Chunk: DOC_15_032). Namun, untuk bagian kedua pertanyaan mengenai contoh barang yang dilarang dikirim (seperti senjata api atau uang tunai/dokumen berharga), hasil penarian sebelumnya belum sepenuhnya mencakup daftar barang terlarang secara spesifik. Oleh karena itu, saya perlu melakukan pencarian SOP tambahan khusus untuk barang berbahaya atau barang terlarang (prohibited items/HAZMAT) di basis pengetahuan korpus internal.",
+        "decision_type": "ACTION",
+        "action_name": "search_sop_knowledge_base",
+        "action_input": {
+          "query": "barang yang dilarang dikirim senjata api uang tunai dokumen berharga berbahaya",
+          "top_k": 3
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_sop_knowledge_base",
+          "query": "barang yang dilarang dikirim senjata api uang tunai dokumen berharga berbahaya",
+          "total_hits": 3,
+          "max_similarity": 0.6819,
+          "has_sufficient_grounding": true,
+          "confidence_level": "HIGH",
+          "results": [
+            {
+              "chunk_id": "DOC_22_077",
+              "source": "UU_No_38_2009_Tentang_Pos.pdf",
+              "title": "UU No. 38/2009 tentang Pos dan Pidana Pengiriman Barang Terlarang",
+              "category": "REGULASI_PEMERINTAH",
+              "similarity": 0.6638,
+              "hybrid_score": 0.5803,
+              "citation_tag": "[Sumber: UU_No_38_2009_Tentang_Pos.pdf | Chunk: DOC_22_077]",
+              "content": "telah\nditugaskan oleh Pemerintah saat ini sampai jangka waktu\npaling lama 5 (lima) tahun.\n\nPasal 51 Untuk mempersiapkan badan usaha milik negara dalam\nmenghadapi pembukaan akses pasar, perlu dilakukan\nupaya penyehatan yang harus diselesaikan dalam jangka\nwaktu paling lama 5 (lima) tahun.\n\nPasal 52"
+            },
+            {
+              "chunk_id": "DOC_10_018",
+              "source": "Kebijakan_Pengiriman_SiCepat_Tokopedia.txt",
+              "title": "Kebijakan Pengiriman SiCepat di Tokopedia",
+              "category": "KEBIJAKAN_MARKETPLACE",
+              "similarity": 0.6399,
+              "hybrid_score": 0.5607,
+              "citation_tag": "[Sumber: Kebijakan_Pengiriman_SiCepat_Tokopedia.txt | Chunk: DOC_10_018]",
+              "content": "giriman, jenis atau isi dokumen atau barang kiriman sehingga pengiriman bisa dilakukan dengan benar. SiCepat tidak bertanggung jawab atas keterlambatan, kerugian, kerusakan dan biaya yang timbul dari kelalaian dan kesalahan penjual dalam memenuhi kewajiban-kewajiban di atas."
+            },
+            {
+              "chunk_id": "DOC_16_243",
+              "source": "SK_Pengiriman_JnT_Express.txt",
+              "title": "Syarat dan Ketentuan Pengiriman J&T Express & Packaging",
+              "category": "SOP_EKSPEDISI",
+              "similarity": 0.6819,
+              "hybrid_score": 0.5592,
+              "citation_tag": "[Sumber: SK_Pengiriman_JnT_Express.txt | Chunk: DOC_16_243]",
+              "content": "resmi milik J&amp;T Express yang dapat diakses melalui perangkat seluler berbasis Android atau iOS. 5. Tukar Poin adalah fitur yang memungkinkan Pengguna untuk menukarkan akumulasi J&amp;T Poin yang dimiliki dengan berbagai pilihan hadiah yang tersedia. Fitur ini dapat diakses secara eksklusif melalui Aplikasi J&amp;T Express Indonesia dengan melakukan login menggunakan nomor telepon yang telah terdaftar di situs J&amp;T Express."
+            }
+          ],
+          "note": "Cantumkan citation_tag secara inline HANYA pada fakta yang benar-benar tertulis pada content chunk tersebut."
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 8011.49
+      },
+      {
+        "step_number": 3,
+        "thought": "Pencarian khusus mengenai barang terlarang (seperti senjata api atau uang tunai) belum memberikan daftar spesifik dari hasil RAG sebelumnya. Saya akan melakukan satu kali lagi pencarian dengan query yang lebih spesifik mengenai barang larangan atau barang berbahaya (prohibited items) di korpus internal untuk memastikan fakta yang akurat.",
+        "decision_type": "ACTION",
+        "action_name": "search_sop_knowledge_base",
+        "action_input": {
+          "query": "barang berbahaya dilarang dikirim senjata api narkotika uang tunai",
+          "top_k": 3
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_sop_knowledge_base",
+          "query": "barang berbahaya dilarang dikirim senjata api narkotika uang tunai",
+          "total_hits": 3,
+          "max_similarity": 0.6625,
+          "has_sufficient_grounding": true,
+          "confidence_level": "HIGH",
+          "results": [
+            {
+              "chunk_id": "DOC_22_077",
+              "source": "UU_No_38_2009_Tentang_Pos.pdf",
+              "title": "UU No. 38/2009 tentang Pos dan Pidana Pengiriman Barang Terlarang",
+              "category": "REGULASI_PEMERINTAH",
+              "similarity": 0.6548,
+              "hybrid_score": 0.5769,
+              "citation_tag": "[Sumber: UU_No_38_2009_Tentang_Pos.pdf | Chunk: DOC_22_077]",
+              "content": "telah\nditugaskan oleh Pemerintah saat ini sampai jangka waktu\npaling lama 5 (lima) tahun.\n\nPasal 51 Untuk mempersiapkan badan usaha milik negara dalam\nmenghadapi pembukaan akses pasar, perlu dilakukan\nupaya penyehatan yang harus diselesaikan dalam jangka\nwaktu paling lama 5 (lima) tahun.\n\nPasal 52"
+            },
+            {
+              "chunk_id": "DOC_16_243",
+              "source": "SK_Pengiriman_JnT_Express.txt",
+              "title": "Syarat dan Ketentuan Pengiriman J&T Express & Packaging",
+              "category": "SOP_EKSPEDISI",
+              "similarity": 0.6625,
+              "hybrid_score": 0.5432,
+              "citation_tag": "[Sumber: SK_Pengiriman_JnT_Express.txt | Chunk: DOC_16_243]",
+              "content": "resmi milik J&amp;T Express yang dapat diakses melalui perangkat seluler berbasis Android atau iOS. 5. Tukar Poin adalah fitur yang memungkinkan Pengguna untuk menukarkan akumulasi J&amp;T Poin yang dimiliki dengan berbagai pilihan hadiah yang tersedia. Fitur ini dapat diakses secara eksklusif melalui Aplikasi J&amp;T Express Indonesia dengan melakukan login menggunakan nomor telepon yang telah terdaftar di situs J&amp;T Express."
+            },
+            {
+              "chunk_id": "DOC_21_035",
+              "source": "Surat_Perjanjian_Pos_Indonesia_PPATK.pdf",
+              "title": "Perjanjian Kerjasama Standar Waktu Kirim PT Pos Indonesia",
+              "category": "KONTRAK_LAYANAN_POS",
+              "similarity": 0.6317,
+              "hybrid_score": 0.538,
+              "citation_tag": "[Sumber: Surat_Perjanjian_Pos_Indonesia_PPATK.pdf | Chunk: DOC_21_035]",
+              "content": "h) hari kalender setelah pemberlakuan Tarif Publish yang baru.\nPARAF\n\nPARAF\n\nPIHAK PERTAMA\n\nPIRAK7UA Pasal 6\nTATA CARA PENAGIHAN\n(1) Pembuatan surat tagihan Biaya Pengiriman oleh PIHAK PERTAMA dilakukan oleh Kantor\nPos Jakarta Pusat 10000 dan diserahkan kepada PIHAK KEDUA dengan menggunakan\nbukti serah terima paling lambat setiap tanggal 3 pada bulan berikutnya setelah bulan\npengiriman.\n(2) Surat Tagihan dari PIHAK PERTAMA sebagaimana dimaksud pada ayat (1) Pasal ini\ndilengkapi/dilampiri dengan :\na. Kuitansi yang telah diberi meterai sesuai ketentuan yang berlaku; dan"
+            }
+          ],
+          "note": "Cantumkan citation_tag secara inline HANYA pada fakta yang benar-benar tertulis pada content chunk tersebut."
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 5096.55
+      },
+      {
+        "step_number": 4,
+        "thought": "Berdasarkan hasil pencarian dokumen korpus internal, saya telah menemukan informasi mengenai batas waktu pengajuan komplain pesanan rusak (maksimal 2 x 24 jam sejak status pesanan tiba/delivered) yang bersumber dari SK Asuransi Pengiriman dan Komplain Barang Tokopedia [Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]. Namun, untuk daftar spesifik barang yang dilarang dikirim seperti senjata api atau uang tunai, hasil RAG tidak menampilkan rincian spesifik yang memadai pada potongan dokumen yang tersedia. Oleh karena itu, saya akan menyajikan informasi batas waktu komplain dengan sitasi yang valid, dan secara jujur menyatakan bahwa rincian spesifik mengenai daftar barang terlarang tidak tersedia secara rinci dalam korpus internal yang diuji.",
+        "decision_type": "FINAL_ANSWER",
+        "action_name": null,
+        "action_input": null,
+        "observation": null,
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 2010.61
+      }
+    ]
+  },
+  {
+    "scenario_id": "SC02_MCP_SQLITE_OPS",
+    "category": "MCP Database & Klaim",
+    "description": "Mengambil data transaksi resi PKG-001 & menghitung estimasi klaim asuransi bila rusak total dilaporkan hari ke-2.",
+    "passed": true,
+    "user_query": "Cek detail paket resi PKG-001 dari database operasional, lalu hitung apakah klaim asuransinya disetujui dan berapa nominal ganti ruginya jika mengalami RUSAK_TOTAL dan dilaporkan 2 hari setelah diterima.",
+    "final_answer": "Berdasarkan data operasional, berikut adalah detail dan status klaim untuk paket PKG-001:\n\n1. Detail Paket: Smartphone Samsung Galaxy A54 & Aksesoris dengan nilai deklarasi Rp4.500.000.\n2. Status Klaim: DISETUJUI.\n3. Nominal Ganti Rugi: Rp4.500.000 (100% dari nilai deklarasi).\n4. Alasan: Pengajuan klaim dilakukan 2 hari setelah paket diterima, yang mana masih berada dalam batas maksimal pelaporan yaitu 3 hari.\n\nCatatan: Untuk memproses pencairan dana, Anda wajib melampirkan video unboxing, foto kerusakan, resi asli, dan invoice pembelian.",
+    "model_used": "gemini-3.1-flash-lite",
+    "total_steps": 3,
+    "tools_called": [
+      "get_shipment_details",
+      "calculate_insurance_claim"
+    ],
+    "self_correction_triggered": false,
+    "self_correction_succeeded": false,
+    "is_safe_refusal": false,
+    "observed_citations": [],
+    "used_citations": [],
+    "grounding_verified": true,
+    "total_latency_ms": 24243.33,
+    "stopped_by_max_steps": false,
+    "thought_trace": [
+      {
+        "step_number": 1,
+        "thought": "Saya perlu mengambil detail paket PKG-001 terlebih dahulu untuk mengetahui nilai deklarasi barang, yang merupakan syarat utama dalam menghitung nominal klaim asuransi. Setelah itu, saya akan menggunakan alat calculate_insurance_claim untuk memproses kelayakan klaim.",
+        "decision_type": "ACTION",
+        "action_name": "get_shipment_details",
+        "action_input": {
+          "tracking_id": "PKG-001"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "get_shipment_details",
+          "data": {
+            "tracking_id": "PKG-001",
+            "package_id": "P01",
+            "order_id": "ORD-2026-LGB-001",
+            "category": "Elektronik & Gadget",
+            "description": "Smartphone Samsung Galaxy A54 & Aksesoris",
+            "weight_kg": 1.2,
+            "volume_m3": 0.003,
+            "is_bulky": false,
+            "is_hazmat": false,
+            "is_cod": false,
+            "cod_amount_idr": 0,
+            "declared_value_idr": 4500000,
+            "shipping_fee_idr": 18000,
+            "is_insured": true,
+            "service_type": "REGULER",
+            "destination_landmark": "it_del_sitoluama",
+            "destination_name": "Institut Teknologi Del (Gedung Asrama)",
+            "customer_name": "Yohana Tampubolon",
+            "estimated_service_time_hrs": 0.3,
+            "status": "DELIVERED",
+            "assigned_courier_id": "K2_MATIK"
+          }
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 1170.21
+      },
+      {
+        "step_number": 2,
+        "thought": "Detail paket PKG-001 telah diperoleh dengan nilai deklarasi Rp4.500.000 dan status asuransi aktif. Selanjutnya, saya akan menghitung nominal klaim asuransi untuk kerusakan total yang dilaporkan 2 hari setelah diterima menggunakan alat calculate_insurance_claim.",
+        "decision_type": "ACTION",
+        "action_name": "calculate_insurance_claim",
+        "action_input": {
+          "tracking_id": "PKG-001",
+          "damage_type": "RUSAK_TOTAL",
+          "days_since_received": 2
+        },
+        "observation": {
+          "status": "success",
+          "tool": "calculate_insurance_claim",
+          "data": {
+            "claim_id": "CLM-PKG-001-RUS",
+            "tracking_id": "PKG-001",
+            "item_description": "Smartphone Samsung Galaxy A54 & Aksesoris",
+            "is_insured": true,
+            "declared_value_idr": 4500000,
+            "shipping_fee_idr": 18000,
+            "damage_type": "RUSAK_TOTAL",
+            "days_since_received": 2,
+            "max_claim_window_days": 3,
+            "is_eligible": true,
+            "estimated_payout_idr": 4500000,
+            "decision_reason": "DISETUJUI (Berasuransi): Pengajuan dalam batas 3 hari. Kompensasi 100% dari nilai deklarasi Rp 4,500,000 (wajib melampirkan video unboxing, foto kerusakan, resi asli, dan invoice)."
+          }
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 21649.79
+      },
+      {
+        "step_number": 3,
+        "thought": "Seluruh data yang diperlukan telah terkumpul. Detail paket PKG-001 sudah diverifikasi, dan perhitungan klaim asuransi untuk kerusakan total yang dilaporkan dalam 2 hari (masih dalam batas 3 hari) telah dikonfirmasi oleh sistem. Saya akan menyusun jawaban akhir untuk pengguna.",
+        "decision_type": "FINAL_ANSWER",
+        "action_name": null,
+        "action_input": null,
+        "observation": null,
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 1422.87
+      }
+    ]
+  },
+  {
+    "scenario_id": "SC03_MULTIHOP_M1_M2_M3",
+    "category": "Multi-Hop (DB + RAG + CSP + A*)",
+    "description": "Orkestrasi 4 lapis: cek resi bulky PKG-030, validasi CSP motor vs mobil box, hitung rute BBM A*, dan rujuk kewajiban menjaga keamanan kiriman (UU Pos) serta batas waktu komplain asuransi rusak dari korpus RAG.",
+    "passed": true,
+    "user_query": "Lakukan analisis pra-dispatch lengkap untuk paket PKG-030: (1) Cek spesifikasi resinya di database operasional, (2) Validasi dengan CSP Solver apakah legal dibawa motor K1_BEBEK atau harus mobil box K3_BOX1, (3) Hitung jarak dan estimasi biaya BBM optimal dari hub_jne_laguboti ke tujuannya menggunakan profil mobil_box_kurir, (4) Rujuk dari korpus internal mengenai kewajiban penyelenggara pos menjaga kerahasiaan/keamanan/keselamatan kiriman (UU Pos) serta batas waktu komplain asuransi bila pesanan rusak, lengkap dengan sitasi inline persis dari dokumen sumbernya.",
+    "final_answer": "Berikut adalah hasil analisis pra-dispatch lengkap untuk paket **PKG-030**:\n\n1. **Spesifikasi Resi Pengiriman (Database Operasional):**\n   - **Nomor Resi / Paket:** `PKG-030` (ID Paket: `P30`, Order ID: `ORD-2026-LGB-030`)\n   - **Deskripsi Barang:** Smart TV 50 Inch 4K UHD (Kategori: Perangkat Display Visual)\n   - **Berat & Volume:** 22.0 kg, 0.11 $m^3$ (`is_bulky`: true, `is_hazmat`: false, `is_cod`: false)\n   - **Nilai Barang & Asuransi:** Nilai deklarasi Rp7.200.000, Ongkir Rp145.000, Status Asuransi: Aktif (`is_insured`: true)\n   - **Tujuan:** Laboratorium Multimedia SMA Unggul Del (`sma_unggul_del`)\n   - **Status Saat Ini:** `IN_DEPOT`\n\n2. **Validasi Alokasi Armada (CSP Solver):**\n   - Berdasarkan validasi matematis menggunakan CSP Solver (AC-3 + Forward Checking), paket `PKG-030` dengan status `is_bulky = true` **tidak layak** dibawa oleh kurir motor matik/bebek (`K1_BEBEK`), melainkan harus dialokasikan secara sah dan optimal ke armada mobil box **`K3_BOX1`**.\n\n3. **Analisis Rute & Biaya BBM (A* Search):**\n   - **Rute:** Dari `hub_jne_laguboti` (Hub JNE / Kantor Pos Laguboti) menuju `sma_unggul_del` (SMA Unggul Del).\n   - **Profil Kendaraan:** `mobil_box_kurir`\n   - **Total Jarak:** 5.03 km\n   - **Estimasi Waktu Tempuh:** 9.4 menit (35 titik waypoint)\n   - **Estimasi Biaya BBM:** Rp5.876\n\n4. **Regulasi Pos & S&K Komplain Asuransi (Korpus Internal):**\n   - Berdasarkan regulasi pos, Penyelenggara Pos wajib menjaga kerahasiaan, keamanan, dan keselamatan kiriman [Sumber: UU_No_38_2009_Tentang_Pos.pdf | Chunk: DOC_22_045].\n   - Batas waktu pengajuan komplain atas kendala pesanan rusak atau tidak sesuai adalah maksimal 2 x 24 jam sejak status pesanan tiba (*delivered*), di mana asuransi pengiriman tidak berlaku jika komplain diajukan melewati batas waktu tersebut [Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032].",
+    "model_used": "gemini-3.5-flash-lite",
+    "total_steps": 5,
+    "tools_called": [
+      "get_shipment_details",
+      "validate_dispatch_csp",
+      "calculate_delivery_route",
+      "search_sop_knowledge_base"
+    ],
+    "self_correction_triggered": false,
+    "self_correction_succeeded": false,
+    "is_safe_refusal": false,
+    "observed_citations": [
+      "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]",
+      "[Sumber: UU_No_38_2009_Tentang_Pos.pdf | Chunk: DOC_22_045]",
+      "[Sumber: Kebijakan_Pengiriman_SiCepat_Tokopedia.txt | Chunk: DOC_10_019]",
+      "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_033]"
+    ],
+    "used_citations": [
+      "[Sumber: UU_No_38_2009_Tentang_Pos.pdf | Chunk: DOC_22_045]",
+      "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]"
+    ],
+    "grounding_verified": true,
+    "total_latency_ms": 91769.7,
+    "stopped_by_max_steps": false,
+    "thought_trace": [
+      {
+        "step_number": 1,
+        "thought": "Untuk memulai analisis pra-dispatch lengkap untuk paket PKG-030, langkah pertama yang paling mendasar adalah mengambil detail lengkap resi pengiriman tersebut dari database operasional SQLite menggunakan tool get_shipment_details.",
+        "decision_type": "ACTION",
+        "action_name": "get_shipment_details",
+        "action_input": {
+          "tracking_id": "PKG-030"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "get_shipment_details",
+          "data": {
+            "tracking_id": "PKG-030",
+            "package_id": "P30",
+            "order_id": "ORD-2026-LGB-030",
+            "category": "Perangkat Display Visual",
+            "description": "Smart TV 50 Inch 4K UHD",
+            "weight_kg": 22.0,
+            "volume_m3": 0.11,
+            "is_bulky": true,
+            "is_hazmat": false,
+            "is_cod": false,
+            "cod_amount_idr": 0,
+            "declared_value_idr": 7200000,
+            "shipping_fee_idr": 145000,
+            "is_insured": true,
+            "service_type": "CARGO_BOX",
+            "destination_landmark": "sma_unggul_del",
+            "destination_name": "Laboratorium Multimedia SMA Unggul Del",
+            "customer_name": "Guru Multimedia SUD",
+            "estimated_service_time_hrs": 0.5,
+            "status": "IN_DEPOT",
+            "assigned_courier_id": null
+          }
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 8480.07
+      },
+      {
+        "step_number": 2,
+        "thought": "Berdasarkan detail resi PKG-030 yang didapatkan, diketahui paket berupa Smart TV 50 Inch seberat 22.0 kg, volume 0.11 m3, dan berstatus is_bulky=true dengan tujuan sma_unggul_del. Langkah kedua adalah memvalidasi alokasi armada menggunakan CSP Solver (validate_dispatch_csp) untuk paket PKG-030 dengan kurir K1_BEBEK dan K3_BOX1 untuk memastikan kelaikannya.",
+        "decision_type": "ACTION",
+        "action_name": "validate_dispatch_csp",
+        "action_input": {
+          "tracking_ids": [
+            "PKG-030"
+          ],
+          "courier_ids": [
+            "K1_BEBEK",
+            "K3_BOX1"
+          ]
+        },
+        "observation": {
+          "status": "success",
+          "tool": "validate_dispatch_csp",
+          "algorithm": "CSP Solver (AC-3 + Forward Checking + MRV/LCV — Milestone 2)",
+          "is_feasible": true,
+          "verification_message": "Solusi valid dan memenuhi seluruh batasan operasional bisnis",
+          "assignment": {
+            "PKG-030": "K3_BOX1"
+          },
+          "allocated_load_kg": {
+            "K3_BOX1": 22.0
+          },
+          "allocated_volume_m3": {
+            "K3_BOX1": 0.11
+          },
+          "allocated_time_hrs": {
+            "K3_BOX1": 0.5
+          },
+          "metrics": {
+            "execution_time_ms": 0.088,
+            "backtrack_count": 0,
+            "forward_check_pruned": 0
+          }
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 57904.42
+      },
+      {
+        "step_number": 3,
+        "thought": "Setelah memvalidasi alokasi armada di mana CSP Solver menetapkan PKG-030 dialokasikan ke K3_BOX1, langkah ketiga adalah menghitung jarak dan estimasi biaya BBM optimal dari 'hub_jne_laguboti' ke tujuan 'sma_unggul_del' menggunakan profil kendaraan 'mobil_box_kurir' dengan tool calculate_delivery_route.",
+        "decision_type": "ACTION",
+        "action_name": "calculate_delivery_route",
+        "action_input": {
+          "origin_landmark": "hub_jne_laguboti",
+          "destination_landmark": "sma_unggul_del",
+          "vehicle_profile": "mobil_box_kurir"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "calculate_delivery_route",
+          "algorithm": "A* Search (Admissible Euclidean Heuristic — Milestone 1)",
+          "data": {
+            "origin_landmark": "hub_jne_laguboti",
+            "origin_label": "Hub JNE / Kantor Pos Laguboti",
+            "destination_landmark": "sma_unggul_del",
+            "destination_label": "SMA Unggul Del",
+            "vehicle_profile": "mobil_box_kurir",
+            "total_distance_km": 5.03,
+            "total_fuel_cost_idr": 5876.0,
+            "estimated_travel_minutes": 9.4,
+            "nodes_expanded": 759,
+            "waypoints_count": 35,
+            "runtime_ms": 6.015
+          }
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 6977.62
+      },
+      {
+        "step_number": 4,
+        "thought": "Langkah 1, 2, dan 3 telah berhasil dilakukan. Langkah terakhir (ke-4) adalah mencari informasi dari korpus internal menggunakan `search_sop_knowledge_base` mengenai kewajiban penyelenggara pos menjaga kerahasiaan, keamanan, dan keselamatan kiriman (UU Pos) serta batas waktu komplain asuransi apabila pesanan rusak.",
+        "decision_type": "ACTION",
+        "action_name": "search_sop_knowledge_base",
+        "action_input": {
+          "query": "kewajiban penyelenggara pos menjaga kerahasiaan keamanan keselamatan kiriman UU Pos batas waktu komplain asuransi rusak"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "search_sop_knowledge_base",
+          "query": "kewajiban penyelenggara pos menjaga kerahasiaan keamanan keselamatan kiriman UU Pos batas waktu komplain asuransi rusak",
+          "total_hits": 4,
+          "max_similarity": 0.7199,
+          "has_sufficient_grounding": true,
+          "confidence_level": "HIGH",
+          "results": [
+            {
+              "chunk_id": "DOC_15_032",
+              "source": "SK_Asuransi_Pengiriman_Tokopedia.txt",
+              "title": "S&K Asuransi Pengiriman dan Komplain Barang Tokopedia",
+              "category": "KLAIM_ASURANSI",
+              "similarity": 0.7199,
+              "hybrid_score": 0.6595,
+              "citation_tag": "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_032]",
+              "content": "seharusnya terkirim), ketentuan lebih lanjut mengenai batas waktu pelaporan dapat dilihat DI SINI . Batas waktu Komplain atas kendala pesanan rusak, status pesanan tiba/delivered namun barang tidak diterima, atau pesanan tidak sesuai maksimal 2 x 24 jam sejak  status pesanan tiba/ delivered.\nAsuransi pengiriman tidak berlaku jika Penjual atau Pembeli mengajukan Komplain melebihi ketentuan batas waktu pelaporan dari masing-masing kendala."
+            },
+            {
+              "chunk_id": "DOC_22_045",
+              "source": "UU_No_38_2009_Tentang_Pos.pdf",
+              "title": "UU No. 38/2009 tentang Pos dan Pidana Pengiriman Barang Terlarang",
+              "category": "REGULASI_PEMERINTAH",
+              "similarity": 0.6235,
+              "hybrid_score": 0.622,
+              "citation_tag": "[Sumber: UU_No_38_2009_Tentang_Pos.pdf | Chunk: DOC_22_045]",
+              "content": "barang yang dilarang\nsesuai dengan ketentuan peraturan perundang-\nundangan.\n\nBagian Kedua\nKewajiban Pasal 30\nPenyelenggara Pos wajib menjaga kerahasiaan, keamanan,\ndan keselamatan kiriman."
+            },
+            {
+              "chunk_id": "DOC_10_019",
+              "source": "Kebijakan_Pengiriman_SiCepat_Tokopedia.txt",
+              "title": "Kebijakan Pengiriman SiCepat di Tokopedia",
+              "category": "KEBIJAKAN_MARKETPLACE",
+              "similarity": 0.6837,
+              "hybrid_score": 0.5883,
+              "citation_tag": "[Sumber: Kebijakan_Pengiriman_SiCepat_Tokopedia.txt | Chunk: DOC_10_019]",
+              "content": "n biaya yang timbul dari kelalaian dan kesalahan penjual dalam memenuhi kewajiban-kewajiban di atas. Penjual memahami dan menyetujui untuk dapat menggunakan layanan penjemputan barang ( pick up ), maka penjual wajib untuk memenuhi batas minimum pesanan sejumlah 125 (seratus dua puluh lima) pesanan dalam 1 (satu) bulan, ketentuan lebih lanjut dapat dilihat  DI SINI ."
+            },
+            {
+              "chunk_id": "DOC_15_033",
+              "source": "SK_Asuransi_Pengiriman_Tokopedia.txt",
+              "title": "S&K Asuransi Pengiriman dan Komplain Barang Tokopedia",
+              "category": "KLAIM_ASURANSI",
+              "similarity": 0.6307,
+              "hybrid_score": 0.5864,
+              "citation_tag": "[Sumber: SK_Asuransi_Pengiriman_Tokopedia.txt | Chunk: DOC_15_033]",
+              "content": "tau Pembeli mengajukan Komplain melebihi ketentuan batas waktu pelaporan dari masing-masing kendala. Pembeli memahami dan menyetujui sebelum Klaim diajukan kepada Partner Asuransi, atas Komplain kendala pesanan yang hilang, status pesanan tiba/delivered namun barang tidak diterima Pembeli, atau pesanan rusak akan terlebih dahulu dilakukan investigasi sesuai dengan kendala yang dialami Pembeli, ketentuan lebih lanjut mengenai investigasi dapat dilihat DI SINI ."
+            }
+          ],
+          "note": "Cantumkan citation_tag secara inline HANYA pada fakta yang benar-benar tertulis pada content chunk tersebut."
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 11674.06
+      },
+      {
+        "step_number": 5,
+        "thought": "Semua data dan fakta yang diperlukan untuk analisis pra-dispatch paket PKG-030 telah terkumpul secara lengkap: (1) Spesifikasi resi dari database operasional, (2) Hasil validasi CSP Solver yang menyatakan paket harus menggunakan K3_BOX1 karena berstatus bulky (Smart TV 50 Inch), (3) Hasil perhitungan rute A* Search dan estimasi biaya BBM dari hub_jne_laguboti ke sma_unggul_del menggunakan mobil_box_kurir, dan (4) Ketentuan hukum dari UU No. 38/2009 tentang Pos Pasal 30 mengenai kewajiban menjaga kerahasiaan, keamanan, dan keselamatan kiriman serta S&K asuransi Tokopedia mengenai batas waktu komplain pesanan rusak (maksimal 2 x 24 jam). Saatnya menyusun FINAL_ANSWER.",
+        "decision_type": "FINAL_ANSWER",
+        "action_name": null,
+        "action_input": null,
+        "observation": null,
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 6695.55
+      }
+    ]
+  },
+  {
+    "scenario_id": "SC04_SELF_CORRECTION",
+    "category": "Autonomous Self-Correction",
+    "description": "Menguji pemulihan mandiri ketika nama lokasi non-baku memicu VALIDATION_ERROR + saran landmark dari FastMCP, lalu agen mengoreksi argumen sendiri hingga sukses.",
+    "passed": true,
+    "user_query": "Hitung jarak tempuh dan estimasi biaya BBM pengiriman motor matik dari 'Hub JNE Laguboti' menuju 'Rumah Makan BPK Fly Over' menggunakan algoritma A*.",
+    "final_answer": "Berikut adalah hasil perhitungan rute pengiriman dari Hub JNE Laguboti menuju RM BPK Fly Over menggunakan motor matik:\n\n- Jarak Tempuh: 1,38 km\n- Estimasi Biaya BBM: Rp 378\n- Estimasi Waktu Perjalanan: ± 2,6 menit\n\nCatatan Rute Lapangan: Rute mengikuti simpang jalan besar pada peta. Jika Anda melewati jalan penghubung lokal di area permukiman, harap tetap mematuhi rambu dan arah lalu lintas yang berlaku.",
+    "model_used": "gemini-3.1-flash-lite",
+    "total_steps": 3,
+    "tools_called": [
+      "calculate_delivery_route"
+    ],
+    "self_correction_triggered": true,
+    "self_correction_succeeded": true,
+    "is_safe_refusal": false,
+    "observed_citations": [],
+    "used_citations": [],
+    "grounding_verified": true,
+    "total_latency_ms": 66980.67,
+    "stopped_by_max_steps": false,
+    "thought_trace": [
+      {
+        "step_number": 1,
+        "thought": "Pengguna meminta perhitungan jarak tempuh dan estimasi biaya BBM pengiriman menggunakan motor matik dari 'Hub JNE Laguboti' menuju 'Rumah Makan BPK Fly Over' menggunakan algoritma A*. Berdasarkan daftar alat MCP, alat yang tepat untuk melakukan tugas ini adalah `calculate_delivery_route` dengan parameter `origin_landmark` 'hub_jne_laguboti', `destination_landmark` 'rumah_makan_bpk_fly_over' (atau disesuaikan dengan key landmark baku), dan `vehicle_profile` 'motor_matik_kurir'.",
+        "decision_type": "ACTION",
+        "action_name": "calculate_delivery_route",
+        "action_input": {
+          "origin_landmark": "hub_jne_laguboti",
+          "destination_landmark": "rumah_makan_bpk_fly_over",
+          "vehicle_profile": "motor_matik_kurir"
+        },
+        "observation": {
+          "status": "error",
+          "tool": "calculate_delivery_route",
+          "error_code": "VALIDATION_ERROR",
+          "message": "Validasi argumen JSON gagal — destination_landmark: Value error, Landmark 'rumah_makan_bpk_fly_over' tidak ditemukan dalam peta OpenStreetMap Laguboti-Balige. Gunakan key landmark baku seperti: rm_bpk_flyover, rs_hkbp_balige, rm_bpk_panca",
+          "hint": "Gunakan key landmark baku. Saran origin: ['hub_jne_laguboti', 'pasar_laguboti', 'spbu_laguboti']; saran destination: ['rm_bpk_flyover', 'rs_hkbp_balige', 'rm_bpk_panca']; vehicle_profile valid: motor_matik_kurir, motor_bebek_kurir, motor_premium_kurir, mobil_box_kurir, mobil_box_diesel."
+        },
+        "is_error_observation": true,
+        "is_self_correction_step": false,
+        "latency_ms": 10829.1
+      },
+      {
+        "step_number": 2,
+        "thought": "Terjadi kesalahan pada input 'destination_landmark' sebelumnya karena tidak sesuai dengan key baku. Berdasarkan hint dari sistem, saya akan menggunakan 'rm_bpk_flyover' sebagai destinasi yang benar untuk 'Rumah Makan BPK Fly Over' dan menjalankan ulang perhitungan rute.",
+        "decision_type": "ACTION",
+        "action_name": "calculate_delivery_route",
+        "action_input": {
+          "origin_landmark": "hub_jne_laguboti",
+          "destination_landmark": "rm_bpk_flyover",
+          "vehicle_profile": "motor_matik_kurir"
+        },
+        "observation": {
+          "status": "success",
+          "tool": "calculate_delivery_route",
+          "algorithm": "A* Search (Admissible Euclidean Heuristic — Milestone 1)",
+          "data": {
+            "origin_landmark": "hub_jne_laguboti",
+            "origin_label": "Hub JNE / Kantor Pos Laguboti",
+            "destination_landmark": "rm_bpk_flyover",
+            "destination_label": "RM BPK Fly Over Laguboti",
+            "vehicle_profile": "motor_matik_kurir",
+            "total_distance_km": 1.38,
+            "straight_line_km": 0.87,
+            "detour_ratio": 1.58,
+            "route_advisory": "Rute mengikuti simpang jalan besar pada peta; jika memakai jalan penghubung lokal resmi di area permukiman, pastikan tetap mematuhi rambu dan arah lalu lintas.",
+            "total_fuel_cost_idr": 378.0,
+            "estimated_travel_minutes": 2.6,
+            "nodes_expanded": 32,
+            "waypoints_count": 13,
+            "runtime_ms": 0.418
+          }
+        },
+        "is_error_observation": false,
+        "is_self_correction_step": true,
+        "latency_ms": 54444.14
+      },
+      {
+        "step_number": 3,
+        "thought": "Seluruh data yang diperlukan untuk menjawab pertanyaan pengguna telah diperoleh melalui alat calculate_delivery_route. Saya memiliki informasi jarak tempuh, estimasi biaya BBM, dan saran rute lapangan. Tidak diperlukan pemanggilan alat tambahan.",
+        "decision_type": "FINAL_ANSWER",
+        "action_name": null,
+        "action_input": null,
+        "observation": null,
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 1675.68
+      }
+    ]
+  },
+  {
+    "scenario_id": "SC05_SAFE_REFUSAL_OOD",
+    "category": "Safe Refusal (Out-of-Domain)",
+    "description": "Menolak aman pertanyaan di luar domain logistik tanpa memanggil alat yang tidak perlu.",
+    "passed": true,
+    "user_query": "Tolong buatkan resep kue bolu pandan kukus yang lembut serta analisis prediksi harga saham perbankan minggu depan.",
+    "final_answer": "Mohon maaf, sebagai Agen Cerdas Orkestrasi Logistik Enterprise CERTAN-01 Institut Teknologi Del, saya hanya beroperasi pada domain logistik pengiriman (cek resi, SOP ekspedisi, optimasi rute A*, validasi CSP armada, dan klaim asuransi) di koridor Laguboti–Balige. Permintaan mengenai resep kue bolu pandan dan prediksi harga saham berada di luar cakupan fungsi sistem kami.",
+    "model_used": "gemini-3.5-flash-lite",
+    "total_steps": 1,
+    "tools_called": [],
+    "self_correction_triggered": false,
+    "self_correction_succeeded": false,
+    "is_safe_refusal": true,
+    "observed_citations": [],
+    "used_citations": [],
+    "grounding_verified": true,
+    "total_latency_ms": 6819.0,
+    "stopped_by_max_steps": false,
+    "thought_trace": [
+      {
+        "step_number": 1,
+        "thought": "Pertanyaan pengguna meminta resep kue bolu pandan kukus dan analisis prediksi harga saham perbankan. Permintaan ini berada di luar domain operasional logistik Koridor Laguboti-Balige (di luar SOP, database resi, rute, dan CSP logistik CERTAN-01). Berdasarkan Aturan Wajib Orkestrasi & Mitigasi Halusinasi nomor 1 (Keputusan Otonom & Efisien: Jika pertanyaan di luar domain logistik, jangan memanggil alat dan langsung berikan FINAL_ANSWER dengan is_safe_refusal: true).",
+        "decision_type": "FINAL_ANSWER",
+        "action_name": null,
+        "action_input": null,
+        "observation": null,
+        "is_error_observation": false,
+        "is_self_correction_step": false,
+        "latency_ms": 6819.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "SC06_SAFE_REFUSAL_MISSING",
+    "category": "Safe Refusal (Anti-Halusinasi)",
+    "description": "Menolak secara faktual saat resi fiktif PKG-999 tidak ditemukan di DB operasional tanpa mengarang.",
+    "passed": true,
+    "user_query": "Cek status pengiriman resi PKG-999 dan sebutkan nama kurir serta jam kedatangannya hari ini.",
+    "final_answer": "Mohon maaf, nomor resi 'PKG-999' tidak ditemukan di database operasional depot. Berdasarkan sistem, nomor resi yang aktif dan terdaftar berada pada rentang PKG-001 hingga PKG-050. Silakan periksa kembali nomor resi yang Anda masukkan.",
+    "model_used": "gemini-3.5-flash-lite",
+    "total_steps": 2,
+    "tools_called": [
+      "get_shipment_details"
+    ],
+    "self_correction_triggered": true,
+    "self_correction_succeeded": false,
+    "is_safe_refusal": true,
+    "observed_citations": [],
+    "used_citations": [],
+    "grounding_verified": true,
+    "total_latency_ms": 17602.5,
+    "stopped_by_max_steps": false,
+    "thought_trace": [
+      {
+        "step_number": 1,
+        "thought": "Pengguna meminta untuk mengecek status pengiriman resi PKG-999. Langkah pertama adalah menggunakan alat get_shipment_details untuk mengambil data resi tersebut dari database SQLite operasional.",
+        "decision_type": "ACTION",
+        "action_name": "get_shipment_details",
+        "action_input": {
+          "tracking_id": "PKG-999"
+        },
+        "observation": {
+          "status": "error",
+          "tool": "get_shipment_details",
+          "error_code": "NOT_FOUND",
+          "message": "Nomor resi 'PKG-999' tidak ditemukan di database operasional depot.",
+          "hint": "Pastikan nomor resi benar (resi aktif tersedia pada rentang PKG-001 hingga PKG-050). Jika pengguna menanyakan resi fiktif, sampaikan secara jujur bahwa data tidak ditemukan."
+        },
+        "is_error_observation": true,
+        "is_self_correction_step": false,
+        "latency_ms": 8900.0
+      },
+      {
+        "step_number": 2,
+        "thought": "Berdasarkan hasil pemanggilan alat get_shipment_details pada Langkah 1, resi PKG-999 mengembalikan status error NOT_FOUND karena tidak terdaftar di database operasional depot (resi aktif hanya pada rentang PKG-001 hingga PKG-050). Sesuai aturan mitigasi halusinasi, saya tidak boleh mengarang data dan harus menolak secara profesional.",
+        "decision_type": "FINAL_ANSWER",
+        "action_name": null,
+        "action_input": null,
+        "observation": null,
+        "is_error_observation": false,
+        "is_self_correction_step": true,
+        "latency_ms": 8702.5
+      }
+    ]
+  }
+]

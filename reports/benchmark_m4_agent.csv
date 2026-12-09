@@ -1,0 +1,7 @@
+scenario_id,category,model_used,total_steps,tools_count,tools_called,self_correction_triggered,self_correction_succeeded,is_safe_refusal,citations_count,grounding_verified,total_latency_ms,status
+SC01_RAG_GROUNDED_SOP,Single-Hop RAG + Sitasi,gemini-3.5-flash-lite,4,1,search_sop_knowledge_base,False,False,False,1,True,41820.96,PASS
+SC02_MCP_SQLITE_OPS,MCP Database & Klaim,gemini-3.1-flash-lite,3,2,get_shipment_details;calculate_insurance_claim,False,False,False,0,True,24243.33,PASS
+SC03_MULTIHOP_M1_M2_M3,Multi-Hop (DB + RAG + CSP + A*),gemini-3.5-flash-lite,5,4,get_shipment_details;validate_dispatch_csp;calculate_delivery_route;search_sop_knowledge_base,False,False,False,2,True,91769.7,PASS
+SC04_SELF_CORRECTION,Autonomous Self-Correction,gemini-3.1-flash-lite,3,1,calculate_delivery_route,True,True,False,0,True,66980.67,PASS
+SC05_SAFE_REFUSAL_OOD,Safe Refusal (Out-of-Domain),gemini-3.5-flash-lite,1,0,,False,False,True,0,True,6819.0,PASS
+SC06_SAFE_REFUSAL_MISSING,Safe Refusal (Anti-Halusinasi),gemini-3.5-flash-lite,2,1,get_shipment_details,True,False,True,0,True,17602.5,PASS
