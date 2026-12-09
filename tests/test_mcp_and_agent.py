@@ -447,3 +447,73 @@ def test_react_detects_fabricated_or_missing_citations(isolated_ops_db):
     assert res_miss.grounding_verified is False
     assert "Referensi Korpus Terverifikasi" not in res_miss.final_answer
 
+
+def test_react_recovers_from_empty_final_answer(isolated_ops_db):
+    """
+    Memastikan ReActLogisticsAgent tidak mengembalikan jawaban kosong apabila LLM
+    mengirim decision_type FINAL_ANSWER dengan final_answer kosong pada langkah awal,
+    melainkan melakukan retry otomatis dan menghasilkan jawaban informatif.
+    """
+    mock_llm = ScriptedMockLLM(
+        responses=[
+            {
+                "thought": "Saya akan mengambil detail paket PKG-001 dari database.",
+                "decision_type": "ACTION",
+                "action_name": "get_shipment_details",
+                "action_input": {"tracking_id": "PKG-001"},
+            },
+            {
+                "thought": "Menyusun jawaban akhir.",
+                "decision_type": "FINAL_ANSWER",
+                "final_answer": "",
+                "is_safe_refusal": False,
+            },
+            {
+                "thought": "Memperbaiki format keluaran dengan ringkasan detail PKG-001 yang lengkap.",
+                "decision_type": "FINAL_ANSWER",
+                "final_answer": "Paket PKG-001 terdaftar aktif di depot dengan status terlindungi asuransi.",
+                "is_safe_refusal": False,
+            },
+        ]
+    )
+
+    agent = ReActLogisticsAgent(llm_backend=mock_llm, mcp_bridge=MCPToolBridge(), max_steps=5)
+    result = agent.run("Cek detail paket PKG-001.")
+
+    assert result.final_answer
+    assert "PKG-001" in result.final_answer
+    assert "get_shipment_details" in result.tools_called
+
+
+def test_route_advisory_and_vehicle_aware_differentiation():
+    """
+    Memastikan routing berbasis kendaraan (vehicle-aware) membedakan jalur motor
+    dan mobil box pada koridor Laguboti serta menyertakan straight_line_km,
+    detour_ratio, dan route_advisory berbahasa Indonesia.
+    """
+    motor_res = impl_calculate_delivery_route(
+        origin_landmark="hub_jne_laguboti",
+        destination_landmark="sma_unggul_del",
+        vehicle_profile="motor_matik_kurir",
+    )
+    box_res = impl_calculate_delivery_route(
+        origin_landmark="hub_jne_laguboti",
+        destination_landmark="sma_unggul_del",
+        vehicle_profile="mobil_box_kurir",
+    )
+    flyover_res = impl_calculate_delivery_route(
+        origin_landmark="hub_jne_laguboti",
+        destination_landmark="rm_bpk_flyover",
+        vehicle_profile="motor_matik_kurir",
+    )
+
+    assert motor_res["status"] == "success"
+    assert box_res["status"] == "success"
+    assert flyover_res["status"] == "success"
+    assert motor_res["data"]["total_distance_km"] < box_res["data"]["total_distance_km"]
+    assert flyover_res["data"]["total_distance_km"] < 2.0
+    assert box_res["data"]["straight_line_km"] > 0.0
+    assert box_res["data"]["detour_ratio"] >= 1.0
+    assert "route_advisory" in box_res["data"] and len(box_res["data"]["route_advisory"]) > 15
+
+
