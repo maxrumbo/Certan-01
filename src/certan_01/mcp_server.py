@@ -528,6 +528,45 @@ def impl_calculate_delivery_route(
         # Estimasi waktu tempuh (kecepatan rata-rata 32 km/jam untuk koridor sub-urban)
         est_minutes = round((result.total_distance / 32.0) * 60.0, 1)
 
+        # Hitung jarak garis lurus & rasio belokan untuk catatan kondisi lapangan ramah kurir
+        import math as _math
+
+        c_orig = LANDMARKS.get(validated.origin_landmark)
+        c_dest = LANDMARKS.get(validated.destination_landmark)
+        straight_km = 0.0
+        detour_ratio = 1.0
+        if c_orig and c_dest:
+            dlat = _math.radians(c_dest[0] - c_orig[0])
+            dlon = _math.radians(c_dest[1] - c_orig[1])
+            a_hav = (
+                _math.sin(dlat / 2.0) ** 2
+                + _math.cos(_math.radians(c_orig[0]))
+                * _math.cos(_math.radians(c_dest[0]))
+                * _math.sin(dlon / 2.0) ** 2
+            )
+            straight_km = round(6371.0 * 2.0 * _math.asin(_math.sqrt(a_hav)), 2)
+            if straight_km > 0.05:
+                detour_ratio = round(result.total_distance / straight_km, 2)
+
+        is_motor = validated.vehicle_profile.startswith("motor_")
+        if is_motor and detour_ratio <= 1.38:
+            route_advisory = (
+                "Rute efisien melalui jalan utama dan jalur penghubung lokal resmi untuk motor "
+                "sesuai aturan lalu lintas."
+            )
+        elif (not is_motor) and detour_ratio > 1.35:
+            route_advisory = (
+                "Armada mobil diarahkan melalui simpang jalan utama yang lebar agar aman untuk "
+                "dimensi kendaraan (tidak masuk gang sempit). Tetap patuhi rambu dan arus lalu lintas."
+            )
+        elif detour_ratio > 1.35:
+            route_advisory = (
+                "Rute mengikuti simpang jalan besar pada peta; jika memakai jalan penghubung lokal "
+                "resmi di area permukiman, pastikan tetap mematuhi rambu dan arah lalu lintas."
+            )
+        else:
+            route_advisory = "Rute langsung mengikuti ruas jalan utama sesuai aturan lalu lintas."
+
         return {
             "status": "success",
             "tool": tool_name,
@@ -541,6 +580,9 @@ def impl_calculate_delivery_route(
                 ),
                 "vehicle_profile": validated.vehicle_profile,
                 "total_distance_km": round(result.total_distance, 2),
+                "straight_line_km": straight_km,
+                "detour_ratio": detour_ratio,
+                "route_advisory": route_advisory,
                 "total_fuel_cost_idr": round(result.total_cost, 0),
                 "estimated_travel_minutes": est_minutes,
                 "nodes_expanded": result.nodes_expanded,

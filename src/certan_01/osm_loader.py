@@ -81,7 +81,7 @@ LANDMARKS: dict[str, tuple[float, float]] = {
     "alfamart_laguboti"   : (2.36758, 99.13202),   # Alfamart Laguboti (Node 6310150772)
     "bank_sumut_laguboti" : (2.36644, 99.12925),   # Bank Sumut Capem Laguboti (Node 6310150906)
     "bri_laguboti"        : (2.36578, 99.12877),   # Bank BRI Unit Laguboti (Node 6310150890)
-    "rm_bpk_flyover"      : (2.36963, 99.13043),   # RM BPK Fly Over Laguboti (Node 6310151791)
+    "rm_bpk_flyover"      : (2.36150, 99.13536),   # RM Fly Over Laguboti (Jl. Lintas Sumatera, Pardomuan Nauli, Node 6310152038)
     "ambarado_cafe"       : (2.38461, 99.14606),   # Ambarado Cafe & Resto Sitoluama (Node 6312199293)
     "gereja_hkbp_laguboti": (2.36719, 99.13259),   # Gereja HKBP Laguboti Kota (Node 7708927025)
     "smp_negeri_1_laguboti": (2.36480, 99.13100),  # SMP Negeri 1 Laguboti (Node 6310150779)
@@ -1252,6 +1252,16 @@ def load_laguboti_graph(
         graph.add_edge(uid, vid, dist_km, cost_per_km, extra_cost=0.0)
         added_pairs.add(pair)
 
+    # 5c. Vehicle-aware routing: buka penghubung jalan permukiman resmi khusus kurir motor
+    #     (mobil box/van tetap diarahkan melalui simpang jalan utama demi keamanan & aturan jalan)
+    if vehicle.startswith("motor_"):
+        for uid, vid, dist_km, hwy in _MOTOR_LOCAL_CONNECTORS:
+            pair = (min(uid, vid), max(uid, vid))
+            if int(uid) in G_sub.nodes and int(vid) in G_sub.nodes and pair not in added_pairs:
+                cost_per_km = _get_fuel_cost_per_km(hwy, vehicle_profile, taxonomy)
+                graph.add_edge(uid, vid, dist_km, cost_per_km, extra_cost=0.0)
+                added_pairs.add(pair)
+
     return graph
 
 
@@ -1740,6 +1750,28 @@ LANDMARK_SYNONYMS: dict[str, list[str]] = {
         "kantor pos laguboti", "pos laguboti",
     ],
 }
+
+# Landmark utama Laguboti-Sitoluama yang 100% terverifikasi konsisten di OSM & Google Maps
+VERIFIED_LAGUBOTI_LANDMARKS: tuple[str, ...] = (
+    "hub_jne_laguboti",
+    "pasar_laguboti",
+    "it_del_sitoluama",
+    "sma_unggul_del",
+    "rm_bpk_flyover",
+    "spbu_laguboti",
+    "klinik_del_sitoluama",
+    "kantor_camat",
+    "polsek_laguboti",
+    "puskesmas_laguboti",
+    "smp_negeri_1_laguboti",
+    "simpang_balige_jalan",
+)
+
+# Penghubung jalan lokal resmi utara Pasar Laguboti -> arah Trans Sumatra Highway (517 m)
+# Khusus armada sepeda motor agar tidak memutar jauh ke simpang SPBU; mobil box tetap lewat jalan utama.
+_MOTOR_LOCAL_CONNECTORS: tuple[tuple[str, str, float, str], ...] = (
+    ("6310151897", "6310150134", 0.517, "residential"),
+)
 
 # ---------------------------------------------------------------------------
 # Peta nama jalan OSM -> koordinat tengah (rata-rata dari semua segmen)
