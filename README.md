@@ -60,17 +60,24 @@ certan-01/
 │       ├── data.py             # Dataset topologi jaringan jalan perkotaan
 │       ├── heuristics.py       # Fungsi heuristik Euclidean berbobot
 │       ├── search.py           # Implementasi algoritma UCS dan A* berbasis heapq (M1)
-│       ├── solver.py           # Mesin Inferensi Batasan CSP AC-3 & Backtracking MRV (M2)
+│       ├── solver.py           # Mesin Inferensi Batasan CSP AC-3 + Forward Checking & MRV/LCV (M2)
+│       ├── ingestion.py        # Pipeline ekstraksi & recursive chunking korpus 28 dokumen (M3)
+│       ├── vector_store.py     # Basis data vektor persisten ChromaDB + Cosine Similarity (M3)
+│       ├── ops_db.py           # Database operasional SQLite resi, armada, & klaim (M4)
+│       ├── mcp_server.py       # Server alat bisnis eksternal berbasis FastMCP + Pydantic v2 (M4)
+│       ├── agent_core.py       # Modul Agen ReAct Otonom (Google Gemini SDK + MCP + Grounding) (M4)
 │       ├── orchestrator.py     # Orkestrator integrasi alur alokasi M2 -> rute M1
 │       ├── osm_loader.py       # Pemuatan data OpenStreetMap dan koordinat wilayah Toba
 │       ├── chatbot.py          # Asisten percakapan cerdas interaktif terintegrasi
 │       ├── cli.py              # Antarmuka CLI (mode demo, chat, dispatch, benchmark)
 │       └── visualize.py        # Modul visualisasi rute Folium HTML dan grafik komparasi
 ├── tests/
-│       ├── test_search.py      # Pengujian algoritma rute UCS dan A* (34 kasus uji)
-│       ├── test_solver.py      # Pengujian inferensi batasan CSP (13 kasus uji)
-│       ├── test_orchestrator.py# Pengujian integrasi pipeline dispatch (11 kasus uji)
-│       └── test_chatbot.py     # Pengujian antarmuka percakapan cerdas (26 kasus uji)
+│       ├── test_search.py      # Pengujian algoritma rute UCS dan A* (37 kasus uji)
+│       ├── test_solver.py      # Pengujian inferensi batasan CSP & Forward Checking (16 kasus uji)
+│       ├── test_orchestrator.py# Pengujian integrasi pipeline dispatch (13 kasus uji)
+│       ├── test_chatbot.py     # Pengujian antarmuka percakapan cerdas (26 kasus uji)
+│       ├── test_vector_store.py# Pengujian pipeline ingestion & ChromaDB M3 (4 kasus uji)
+│       └── test_mcp_and_agent.py # Pengujian FastMCP, ReAct loop, self-correction, & audit sitasi (11 kasus uji)
 └── reports/
     ├── benchmark_results.csv   # Data metrik komparasi format tabular
     ├── benchmark_results.md    # Ringkasan metrik komparasi format Markdown
@@ -92,7 +99,7 @@ uv sync
 ```bash
 uv run pytest
 ```
-*Status: 84 passed (100% lulus).*
+*Status: 107 passed (100% lulus lintas Milestone 1–4).*
 
 ### Menjalankan Simulasi Rute Kurir (CLI)
 * **Mode Demonstrasi Skenario Utama**:
@@ -176,7 +183,60 @@ Pada Milestone 3, sistem CERTAN-01 diperluas dengan **Memori Semantik Enterprise
 
 ---
 
-## 7. Ringkasan Hasil Benchmark Kinerja (Milestone 1)
+## 7. Milestone 4: Orkestrasi Agen Cerdas (LLM Google Gemini + RAG + FastMCP)
+
+Pada Milestone 4, seluruh lapisan sistem CERTAN-01 (M1 A\*, M2 CSP Solver, M3 ChromaDB RAG) disatukan menjadi **Agen Cerdas Otonom berbasis ReAct (*Reasoning and Acting*)** yang terhubung ke server alat eksternal berstandar **Model Context Protocol (`FastMCP`)** dan **Database Operasional SQLite**.
+
+![Arsitektur 4 Lapisan CERTAN-01](reports/figures/m4_arsitektur_empat_lapisan.png)
+
+### Fitur & Komponen Utama Milestone 4
+- **Server Alat Bisnis FastMCP (`src/certan_01/mcp_server.py`)**: Mengekspos **6 alat bisnis modular** dengan validasi argumen JSON ketat (**Pydantic v2** `extra="forbid"`, regex `^PKG-\d{3}$`, whitelist landmark OSM) dan *error handling* anti-crash:
+  1. `search_sop_knowledge_base` — Hybrid RAG ChromaDB (M3, *cosine similarity* + *lexical reranking*) dengan `citation_tag` wajib.
+  2. `get_shipment_details` — Query terparameterisasi 50 resi riil di `data/logistics_ops.db`.
+  3. `check_fleet_status` — Monitoring kapasitas berat, volume $m^3$, dan jam kerja armada.
+  4. `calculate_delivery_route` — Integrasi **A\* Search (M1)** pada jaringan jalan OSM Laguboti–Balige dengan koordinat terkalibrasi, *vehicle-aware routing* (penghubung jalan lokal resmi khusus motor vs jalan utama untuk mobil box), serta *route advisory* lapangan.
+  5. `validate_dispatch_csp` — Integrasi **CSP Solver (M2)** (AC-3 + Forward Checking + volume + istirahat UU 13/2003 + cek HAZMAT).
+  6. `calculate_insurance_claim` — Kalkulasi kelayakan & nominal ganti rugi klaim (batas 3×24 jam) + audit SQLite.
+- **Modul Agen ReAct Otonom (`src/certan_01/agent_core.py`)**: Menggunakan SDK resmi **`google-genai`** dengan siklus eksplisit *Thought $\rightarrow$ Action $\rightarrow$ Observation*, **Autonomous Self-Correction** berbasis `hint` galat MCP, pelindung **Anti-Infinite-Loop** (`max_steps` + `DUPLICATE_CALL_GUARD`), gaya jawaban bisnis *user-friendly* (detail teknis tersimpan di jejak penalaran), dan *resilient Flash fallback*.
+- **Grounded Generation & Mitigasi Halusinasi**: Setiap klaim korpus wajib menyertakan sitasi inline presisi `[Sumber: <file> | Chunk: <chunk_id>]` yang diaudit ketat terhadap *Observation* (tanpa *auto-append* paksa, mendeteksi sitasi rekaan), serta penolakan aman (*Safe Refusal*) untuk kueri *out-of-domain* maupun data fiktif.
+
+### Hasil Evaluasi Live 6 Skenario Bisnis (`reports/benchmark_m4_agent.csv`)
+| Skenario | Kategori | Langkah ReAct | Tools MCP | Self-Correction | Sitasi / Refusal | Status |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: |
+| **`SC01`** | Single-Hop RAG + Sitasi | 4 | `search_sop_knowledge_base` | — | 1 Sitasi Inline Valid | **PASS** |
+| **`SC02`** | MCP SQLite & Klaim | 3 | `get_shipment_details`, `calculate_insurance_claim` | — | Disetujui Rp 4.500.000 | **PASS** |
+| **`SC03`** | Multi-Hop 4 Lapis | 5 | DB + CSP (M2) + A\* (M1) + RAG (M3) | — | 2 Sitasi Inline Valid (UU Pos & S&K) | **PASS** |
+| **`SC04`** | Autonomous Self-Correction | 3 | `calculate_delivery_route` | **Triggered & Succeeded** | Koreksi ke `rm_bpk_flyover` | **PASS** |
+| **`SC05`** | Safe Refusal (OOD) | 1 | *(0 tool)* | — | Safe Refusal Aktif | **PASS** |
+| **`SC06`** | Safe Refusal (Resi Fiktif) | 2 | `get_shipment_details` | Error $\rightarrow$ Refusal | Safe Refusal Aktif | **PASS** |
+
+### Panduan Eksekusi Milestone 4
+1. **Konfigurasi API Key (Rahasia — jangan di-commit)**:
+   ```bash
+   cp .env.example .env
+   # Isi GEMINI_API_KEY pada file .env
+   ```
+2. **Menjalankan Pengujian Unit Otomatis MCP & ReAct (Offline, 11 Kasus Uji)**:
+   ```bash
+   uv run pytest tests/test_mcp_and_agent.py -v
+   ```
+3. **Menjalankan Server FastMCP Standalone (Transport stdio)**:
+   ```bash
+   uv run python -m certan_01.mcp_server
+   ```
+4. **Menjalankan Evaluasi Live 6 Skenario & Merekam Transkrip *Thought Trace***:
+   ```bash
+   uv run python scripts/run_agent_eval.py
+   ```
+   *Output: `reports/m4_agent_transcripts.md`, `reports/m4_agent_transcripts.json`, dan `reports/benchmark_m4_agent.csv`.*
+5. **Menghasilkan Visualisasi Resmi Milestone 4 (300 DPI)**:
+   ```bash
+   uv run python scripts/generate_m4_figures.py
+   ```
+
+---
+
+## 8. Ringkasan Hasil Benchmark Kinerja (Milestone 1)
 
 Berikut adalah hasil pengujian komparasi pada 4 skenario rute kurir:
 
@@ -191,16 +251,16 @@ Berikut adalah hasil pengujian komparasi pada 4 skenario rute kurir:
 
 ---
 
-## 8. Anggota Tim dan Pembagian Peran
+## 9. Anggota Tim dan Pembagian Peran
 
 | Nama Mahasiswa | Peran | Tanggung Jawab Utama |
 | :--- | :--- | :--- |
-| **Maxwell Rumahorbo** | Lead Developer & Technical Lead | Setup repositori Astral uv, engine pencarian UCS dan A*, mesin inferensi batasan CSP (AC-3 + Backtracking MRV/LCV), pipeline ingestion dan vector store ChromaDB M3, generator visualisasi, dan pengujian unit pytest. |
-| **Rahel Silaban** | AI Architect & Mathematical Formulation | Pemodelan formal triplet $\langle X, D, C \rangle$, formulasi batasan kapasitas dan regulasi jam kerja, perancangan fungsi heuristik Euclidean berbobot, teori embedding dense & analisis anisotropi, serta pemetaan dataset riil e-commerce. |
-| **Arya Sinambela** | Business Domain & Lead Laporan | Analisis domain bisnis dan regulasi ketenagakerjaan, kurasi korpus 28 dokumen resmi, verifikasi kepatuhan batasan operasional, QA pengujian batas (*borderline/over-capacity*), dan kompilasi laporan akhir. |
+| **Maxwell Rumahorbo** | Lead Developer & Technical Lead | Setup repositori Astral uv, engine pencarian UCS dan A\*, mesin inferensi batasan CSP (AC-3 + Forward Checking + MRV/LCV), pipeline ingestion dan vector store ChromaDB M3, server FastMCP & database SQLite operasional M4, generator visualisasi, dan pengujian unit pytest. |
+| **Rahel Silaban** | AI Architect & Mathematical Formulation | Pemodelan formal triplet $\langle X, D, C \rangle$, formulasi batasan kapasitas/volume dan regulasi jam kerja, perancangan fungsi heuristik Euclidean berbobot, teori embedding dense & analisis anisotropi, serta desain arsitektur ReAct loop, *self-correction*, & evaluasi multi-langkah M4. |
+| **Arya Sinambela** | Business Domain & Lead Laporan | Analisis domain bisnis dan regulasi ketenagakerjaan, kurasi korpus 28 dokumen resmi, verifikasi kepatuhan batasan operasional, QA pengujian batas (*borderline/over-capacity*) & mitigasi halusinasi (*safe refusal* & *grounded citations* M4), serta kompilasi laporan akhir. |
 
 ---
 
-## 9. Lisensi
+## 10. Lisensi
 
 Proyek ini didistribusikan di bawah lisensi [MIT License](LICENSE).
