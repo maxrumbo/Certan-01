@@ -218,7 +218,10 @@ class GeminiLLMBackend:
                         config=config,
                     )
                     self.model_name = model_id
-                    return (response.text or "").strip()
+                    out_txt = (response.text or "").strip()
+                    if not out_txt:
+                        raise RuntimeError(f"Empty response from model {model_id}")
+                    return out_txt
                 except Exception as exc:
                     last_exc = exc
                     err_msg = f"{type(exc).__name__}: {exc}"
@@ -228,6 +231,7 @@ class GeminiLLMBackend:
                             "404",
                             "503",
                             "504",
+                            "Empty response",
                             "429",
                             "UNAVAILABLE",
                             "DEADLINE_EXCEEDED",
@@ -594,8 +598,15 @@ class ReActLogisticsAgent:
                 last_step_was_error = is_err
                 continue
 
-            # FINAL_ANSWER tercapai
+            # FINAL_ANSWER tercapai — cegah jawaban kosong dengan retry 1x bila masih ada sisa langkah
             final_answer = str(decision.get("final_answer", "")).strip()
+            if not final_answer and step_num < self.max_steps:
+                history_blocks.append(
+                    f"--- STEP {step_num} (PERBAIKAN FORMAT) ---\n"
+                    "Keluaran sebelumnya kosong atau tidak menyertakan field 'final_answer'. "
+                    "Wajib kembalikan JSON valid berisi 'final_answer' Bahasa Indonesia yang ringkas dan informatif."
+                )
+                continue
             is_safe_refusal = bool(decision.get("is_safe_refusal", False))
             step_latency = (time.perf_counter() - t0_step) * 1000.0
 
