@@ -13,14 +13,17 @@ cache/
 .env
 .env.local
 
-# Dokumen internal dan berkas draf laporan
+# Dokumen internal dan berkas draf laporan (konsumsi tim pribadi / serahan ECourse)
 *.md
 !README.md
 !reports/m4_agent_transcripts.md
 *.docx
 *.doc
 ~$*.docx
+Modul/
 reports/Laprak/
+reports/drafts/
+scripts/build_*_report*.py
 
 # Output chatbot (generated, bukan deliverable)
 reports/figures/laguboti_rute_chat_*.html
