@@ -6,6 +6,11 @@ Entri Utama:
   main() -> dipanggil oleh perintah `uv run certan-01`
 """
 
-from certan_01.cli import main
+def main() -> None:
+    """Lazy entry point agar impor submodul ringan (mis. ops_db/dashboard) tidak memuat osmnx."""
+    from certan_01.cli import main as _cli_main
+
+    return _cli_main()
+
 
 __all__ = ["main"]
