@@ -236,7 +236,40 @@ Pada Milestone 4, seluruh lapisan sistem CERTAN-01 (M1 A\*, M2 CSP Solver, M3 Ch
 
 ---
 
-## 8. Ringkasan Hasil Benchmark Kinerja (Milestone 1)
+## 8. Milestone 5: Purwarupa Antarmuka Web Interaktif Frosted-Glass Bento Gradio & Integrasi Sistem (`app.py`)
+
+Pada Milestone 5, seluruh *pipeline* sistem cerdas CERTAN-01 (M1 A\*, M2 CSP Solver, M3 ChromaDB *Hybrid RAG*, dan M4 *ReAct* + *FastMCP*) dikemas ke dalam **Dashboard Web Interaktif berbasis Gradio 6 (`app.py`)** bergaya *Frosted Glass Bento Grid* modern (`#ECECE9` / kartu kaca putih transparan / *Charcoal* `#262626` / Kuning Pastel `#F2DC74`, bebas emoji) dengan *Left Icon Rail* ber-ikon SVG, peta interaktif **OpenStreetMap** Leaflet ringan dual-mode (*Berwarna* & *Minimalis*), ruang Asisten 3 kolom seimbang, serta tabel modern berpaginasi 10 baris.
+
+![Arsitektur Produk Utuh 5 Lapisan CERTAN-01](reports/figures/m5_arsitektur_sistem_utuh.png)
+
+### Fitur & Komponen Utama Milestone 5
+- **Arsitektur *Frosted Glass Bento Grid* 5 Halaman Modular + *Left Icon Rail* SVG (`app.py` — 139 Komponen, 45 *Event*)**:
+  1. **Halaman 1 — Ringkasan (*Landing Bento + OpenStreetMap*)**: 3 kartu KPI interaktif (klik untuk menyaring peta: *Di Gudang*, *Perlu Tindak Lanjut*, *Terkirim*), peta **OpenStreetMap** Leaflet 1.9.4 murni (`7,9 ms`, *Berwarna* & *Minimalis*), daftar *Paket Prioritas*, serta kartu grafik *Beban Aktif Armada Depot*.
+  2. **Halaman 2 — Asisten Logistik (3 Kolom *Frosted Glass* Seimbang)**: *Sidebar* **Riwayat** (multi-sesi 1-klik pulihkan percakapan & panel bukti), kartu chat 1-frame luas dengan kontrol ikon minimalis (`[⚙]` pengaturan *inline*, `[⬇]` unduh Markdown, `[+]` sesi baru, `[■]` hentikan, `[➤]` kirim), 4 chip saran 1-klik, sanitasi otomatis notasi satuan (`$m^3$` → `m³`), serta kartu transparansi terpadu (**Status Layanan** 2×3, **Sumber Rujukan** `<details open>`, **Langkah Analisis** `<details>`).
+  3. **Halaman 3 — Paket & Armada (3 Sub-Tab Modular)**: **Daftar Paket** bergaya *SaaS* dengan paginasi 10 baris (`[‹]`/`[›]`), *search bar* *real-time*, filter status berbingkai, & ikon `[↻]`; **Kapasitas Armada** dengan bar progres 5 kurir; serta **Cek Penugasan Armada** (validator CSP M2).
+  4. **Halaman 4 — Rute & Biaya BBM**: 4 kartu metrik Bento (jarak, waktu tempuh, estimasi BBM, titik graf) sekaligus **peta garis lintasan jalan nyata A\* Search OpenStreetMap** koridor Laguboti–Balige.
+  5. **Halaman 5 — Panduan & Aturan**: pencarian langsung 2.721 kutipan dokumen ChromaDB (*Hybrid RAG* M3) dengan *dropdown* kategori ramah baca & jumlah hasil berbingkai tegas.
+- **Prinsip *Human-in-the-Loop* (*Human Agency*)**: pengaturan *inline* **Mode Pemrosesan** (*Otomatis Fallback Lokal* & *Mode Online Penuh* dengan pemeriksaan status TCP *real-time* ke Gemini API — *Mode Offline Lokal* dihapus agar status koneksi 100% jujur) & *slider* **Batas Langkah Analisis**, *Sidebar Riwayat* multi-sesi buka-tutup, tombol ikon **Hentikan** (`cancels`), **Percakapan Baru**, dan **Unduh Riwayat** (Markdown via `allowed_paths`).
+- **Stabilitas *End-to-End***: peluncuran lokal **12,64 detik** (**HTTP 200 OK**, 0 *warning*), *startup telemetry* SQLite `7,57 ms`, latensi lokal seluruh 8 fitur **1,95–409,15 ms** (< 500 ms), bebas *unhandled exception* pada simulasi gangguan *503*, tervalidasi **9/9 audit *live* `gradio_client`** dan **117/117 kasus uji `pytest`** (termasuk 8 pengujian di `tests/test_app_m5.py`).
+
+### Panduan Peluncuran Lokal Milestone 5
+1. **Sinkronisasi Dependensi (`gradio` + seluruh modul M1–M4)**:
+   ```bash
+   uv sync
+   ```
+2. **Menjalankan Pengujian Unit Lengkap (117 Kasus Uji M1–M5)**:
+   ```bash
+   uv run pytest
+   ```
+3. **Meluncurkan Dashboard Web Interaktif Gradio (Lokal)**:
+   ```bash
+   uv run python app.py
+   ```
+   Buka browser di **`http://127.0.0.1:7860`**.
+
+---
+
+## 9. Ringkasan Hasil Benchmark Kinerja (Milestone 1)
 
 Berikut adalah hasil pengujian komparasi pada 4 skenario rute kurir:
 
@@ -251,7 +284,7 @@ Berikut adalah hasil pengujian komparasi pada 4 skenario rute kurir:
 
 ---
 
-## 9. Anggota Tim dan Pembagian Peran
+## 10. Anggota Tim dan Pembagian Peran
 
 | Nama Mahasiswa | Peran | Tanggung Jawab Utama |
 | :--- | :--- | :--- |
@@ -261,6 +294,6 @@ Berikut adalah hasil pengujian komparasi pada 4 skenario rute kurir:
 
 ---
 
-## 10. Lisensi
+## 11. Lisensi
 
 Proyek ini didistribusikan di bawah lisensi [MIT License](LICENSE).
