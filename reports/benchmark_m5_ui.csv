@@ -1,0 +1,9 @@
+feature_id,label,avg_latency_ms,min_ms,max_ms
+F01_BENTO_KPI_AND_OSM,Halaman 1: Bento KPI + Peta OpenStreetMap (Berwarna),21.29,20.64,21.79
+F02_SHIPMENTS_PAGINATED,Halaman 3: Tabel Paket Paginasi 10 + Search & Armada,10.75,9.33,13.27
+F03_CSP_VALIDATOR,Halaman 3: Cek Penugasan Armada CSP (AC-3 + FC),10.26,9.26,10.90
+F04_ASTAR_ROUTE_MAP,Halaman 4: Rute A* Search + Kartu Bento + Peta OSM,409.15,225.28,748.07
+F05_HYBRID_RAG,Halaman 5: Pencarian Panduan Hybrid RAG (2.721 Chunks),28.46,22.73,33.53
+F06_STREAM_MULTIHOP,Halaman 2: Streaming 4 Lapis (SQLite + CSP + A* + RAG),360.93,327.58,401.92
+F07_STREAM_SELFCORR,Halaman 2: Streaming Self-Correction Lokasi A*,171.99,160.82,192.30
+F08_STREAM_REFUSAL,Halaman 2: Penolakan Aman Out-of-Domain (0 Alat MCP),1.95,1.52,2.29
