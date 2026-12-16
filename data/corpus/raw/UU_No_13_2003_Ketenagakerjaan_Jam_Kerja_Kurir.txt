@@ -1,0 +1,20 @@
+UNDANG-UNDANG REPUBLIK INDONESIA NOMOR 13 TAHUN 2003 TENTANG KETENAGAKERJAAN
+RINGKASAN KETENTUAN WAKTU KERJA, KERJA LEMBUR, DAN WAKTU ISTIRAHAT KURIR LOGISTIK
+
+1. Batas Waktu Kerja Harian dan Mingguan (Pasal 77 UU No. 13 Tahun 2003):
+Setiap pengusaha wajib melaksanakan ketentuan waktu kerja normal, yaitu:
+- Skema 6 (enam) hari kerja dalam 1 (satu) minggu: paling lama 7 (tujuh) jam dalam 1 (satu) hari dan 40 (empat puluh) jam dalam 1 (satu) minggu.
+- Skema 5 (lima) hari kerja dalam 1 (satu) minggu: paling lama 8 (delapan) jam dalam 1 (satu) hari dan 40 (empat puluh) jam dalam 1 (satu) minggu.
+
+Penerapan Operasional Depot CERTAN-01:
+Untuk menjaga keselamatan lalu lintas pengemudi pada koridor pengiriman Laguboti-Balige, total waktu pengantaran kumulatif kurir (K1_BEBEK, K2_MATIK, K3_BOX1, K4_MATIK, K5_BOX2) dibatasi paling lama 8 jam kerja aktif per hari oleh modul CSP Solver.
+
+2. Ketentuan Waktu Istirahat Antar Jam Kerja (Pasal 79 ayat (2) huruf a UU No. 13 Tahun 2003):
+Pengusaha wajib memberi waktu istirahat kepada pekerja/buruh antara jam kerja sekurang-kurangnya setengah jam (30 menit) setelah bekerja selama 4 (empat) jam terus-menerus. Waktu istirahat tersebut tidak termasuk jam kerja harian (artinya jeda istirahat tidak mengurangi hak maupun batas durasi 7 atau 8 jam kerja efektif).
+
+3. Istirahat Mingguan dan Cuti Tahunan (Pasal 79 ayat (2) huruf b-c UU No. 13 Tahun 2003):
+- Istirahat mingguan: 1 (satu) hari untuk skema 6 hari kerja dalam 1 minggu, atau 2 (dua) hari untuk skema 5 hari kerja dalam 1 minggu.
+- Cuti tahunan: sekurang-kurangnya 12 (dua belas) hari kerja setelah pekerja yang bersangkutan bekerja selama 12 (dua belas) bulan secara terus-menerus.
+
+4. Ketentuan Kerja Lembur (Pasal 78 UU No. 13 Tahun 2003 jo. UU Cipta Kerja):
+Pengusaha yang mempekerjakan pekerja melebihi waktu kerja normal wajib memenuhi syarat adanya persetujuan pekerja yang bersangkutan serta membayar upah kerja lembur sesuai ketentuan peraturan perundang-undangan. Dalam penugasan kurir reguler depot, paket melebihi sisa jam kerja legal wajib dialihkan ke armada lain atau jadwal berikutnya guna mencegah kelelahan pengemudi.

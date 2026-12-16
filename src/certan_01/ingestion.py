@@ -15,6 +15,7 @@ Komponen Utama:
 
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -38,12 +39,14 @@ class DocumentChunk:
 
 def clean_text(raw_text: str) -> str:
     """
-    Membersihkan teks dari karakter kontrol, form feed, dan normalisasi spasi/newline.
+    Membersihkan teks dari entitas HTML, karakter kontrol, form feed, dan normalisasi spasi/newline.
     """
     if not raw_text:
         return ""
+    # Dekode entitas HTML seperti &amp;, &nbsp;, &quot;
+    unescaped = html.unescape(raw_text).replace("\xa0", " ")
     # Hapus karakter kontrol ASCII non-printable
-    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", raw_text)
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", unescaped)
     # Ubah multiple newline > 2 menjadi double newline
     cleaned = re.sub(r"\r\n|\r", "\n", cleaned)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
@@ -55,8 +58,12 @@ def clean_text(raw_text: str) -> str:
 def extract_text_from_pdf(pdf_path: Path) -> str:
     """
     Mengekstrak teks dari dokumen PDF menggunakan pypdf.
+    Menolak secara aman berkas berkepala HTML yang keliru berekstensi .pdf.
     """
     try:
+        head = pdf_path.read_bytes()[:64].lstrip().lower()
+        if head.startswith((b"<!doctype", b"<html", b"<?xml")):
+            return ""
         import pypdf
         reader = pypdf.PdfReader(str(pdf_path))
         pages_text: List[str] = []
@@ -214,6 +221,8 @@ def classify_document(filename: str) -> Tuple[str, str]:
 
     if "jnt" in fn or "j&t" in fn:
         return "SOP_EKSPEDISI", "Syarat dan Ketentuan Pengiriman J&T Express & Packaging"
+    if "hazmat" in fn or "terlarang" in fn:
+        return "SOP_EKSPEDISI", "Pedoman Barang Berbahaya (HAZMAT) & Barang Dilarang Ekspedisi"
     if "sicepat" in fn:
         return "KEBIJAKAN_MARKETPLACE", "Kebijakan Pengiriman SiCepat di Tokopedia"
     if "asuransi" in fn:

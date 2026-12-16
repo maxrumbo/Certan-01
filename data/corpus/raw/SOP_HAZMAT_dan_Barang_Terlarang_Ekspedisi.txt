@@ -1,0 +1,22 @@
+STANDAR OPERASIONAL PROSEDUR (SOP) BARANG BERBAHAYA (HAZMAT) DAN KIRIMAN YANG DILARANG
+KORIDOR OPERASIONAL LOGISTIK LAGUBOTI - BALIGE (REFERENSI GABUNGAN UU NO. 38/2009 TENTANG POS & EKSPEDISI MITRA)
+
+1. Prinsip Keselamatan & Larangan Barang Berbahaya (Dangerous Goods / HAZMAT):
+Berdasarkan Pasal 32 dan Pasal 41 Undang-Undang Nomor 38 Tahun 2009 tentang Pos serta Syarat & Ketentuan pengiriman J&T Express dan SiCepat/Tokopedia, setiap pengiriman barang berbahaya (HAZMAT) atau barang yang mengancam keselamatan jiwa, kesehatan kurir, serta keamanan jaringan pos wajib ditolak (HOLD HAZMAT) atau dikenai pembatasan khusus kargo berizin.
+
+2. Daftar Barang Berbahaya (HAZMAT) yang Dilarang atau Wajib Penahanan Kurir Reguler:
+- Bahan peledak, mesiu, petasan, kembang api, dan bahan pemicu ledakan.
+- Gas bertekanan, tabung gas, serta kaleng aerosol yang mudah meledak atau terbakar.
+- Cairan dan padatan mudah terbakar (bensin, solar, pelarut kimia, cat tiner, spiritus, korek api).
+- Bahan kimia korosif, pengoksidasi, serta bahan berbahaya dan beracun (B3) seperti asam sulfat, cairan aki basah (accu basah), pestisida, dan merkuri.
+- Baterai litium (lithium-ion / lithium-metal) terpisah, sel baterai rusak/menggembung, serta perangkat berkapasitas daya tinggi yang berisiko terbakar selama pengangkutan darat maupun udara tanpa kemasan MSDS bersertifikat.
+
+3. Daftar Barang Terlarang Lainnya (Prohibited Items):
+- Senjata api, amunisi, bahan peledak, senjata tajam ilegal, dan replikanya.
+- Narkotika, psikotropika, zat adiktif terlarang, serta minuman beralkohol ilegal.
+- Uang tunai (rupiah maupun mata uang asing), logam mulia/emas batangan, kartu ATM/kredit aktif, serta surat atau dokumen berharga yang setara uang.
+- Hewan hidup, tanaman dilindungi, barang mudah busuk tanpa kemasan rantai dingin resmi, serta organ atau jenazah manusia.
+
+4. Prosedur Operasional Kurir & Dispatcher Depot:
+- Apabila sebuah paket terindikasi berstatus `is_hazmat = true` (contohnya aki basah, bahan kimia korosif, aerosol bertekanan, atau baterai litium berisiko tinggi), mesin validasi `validate_dispatch_csp` secara otomatis mengembalikan status penolakan `DITOLAK (HOLD HAZMAT)`.
+- Pengirim bertanggung jawab penuh atas kebenaran deklarasi isi paket; asuransi pengiriman tidak berlaku apabila isi paket termasuk kategori barang yang dilarang dikirim berdasarkan syarat ekspedisi.

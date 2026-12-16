@@ -30,12 +30,22 @@ from certan_01.vector_store import ChromaKnowledgeBase
 # ---------------------------------------------------------------------------
 
 def test_clean_text():
-    raw = "Baris 1\r\n\r\n\r\nBaris 2\x0c   dengan   spasi\t\tberlebih."
+    raw = "Baris 1\r\n\r\n\r\nBaris 2\x0c   dengan   spasi\t\tberlebih &amp; J&amp;T Express."
     cleaned = clean_text(raw)
     assert "\x0c" not in cleaned
+    assert "&amp;" not in cleaned
+    assert "J&T Express" in cleaned
     assert "Baris 1" in cleaned
     assert "Baris 2" in cleaned
     assert "   " not in cleaned
+
+
+def test_corrupt_html_pdf_returns_empty(tmp_path):
+    from certan_01.ingestion import extract_text_from_pdf
+
+    fake_pdf = tmp_path / "corrupt.pdf"
+    fake_pdf.write_text("<!DOCTYPE html><html><body>Portal Timeout</body></html>", encoding="utf-8")
+    assert extract_text_from_pdf(fake_pdf) == ""
 
 
 def test_recursive_character_chunking():
