@@ -545,7 +545,7 @@ def build_multiturn_prompt(
             continue
         if len(text) > 550:
             text = text[:550] + "..."
-        label = "Pengguna" if role == "user" else "Asisten CERTAN-01"
+        label = "Pengguna" if role == "user" else "Asisten PARDALANI"
         transcript_lines.append(f"- {label}: {text}")
 
     if not transcript_lines:
@@ -885,8 +885,53 @@ def run_local_mcp_deterministic_agent(
     ketergantungan kuota API eksternal.
     """
     from certan_01.agent_core import AgentRunResult, MCPToolBridge, ThoughtStep
+    from certan_01.guardrails import inspect_user_input
+    from certan_01.observability import AgentOpsTracer, build_trace_record
 
     t0 = time.perf_counter()
+
+    # Lapisan 5A: Guardrail Prompt Injection / Jailbreak / SQL Abuse tetap aktif pada jalur deterministik
+    verdict = inspect_user_input(user_query)
+    if verdict.is_blocked:
+        st_block = ThoughtStep(
+            step_number=1,
+            thought=(
+                f"Guardrail Lapisan 5 memblokir masukan berisiko ({verdict.category}, "
+                f"level={verdict.risk_level}) sebelum memanggil layanan operasional."
+            ),
+            decision_type="FINAL_ANSWER",
+            latency_ms=verdict.latency_ms,
+        )
+        if on_step:
+            on_step(st_block)
+        total_ms = (time.perf_counter() - t0) * 1000.0
+        rec_b = build_trace_record(
+            user_query=user_query,
+            final_answer=verdict.refusal_message,
+            model_used="Guardrail-PreFilter",
+            steps=[st_block],
+            tools_called=[],
+            total_latency_ms=total_ms,
+            guardrail_verdict=verdict,
+            is_safe_refusal=True,
+            grounding_verified=True,
+        )
+        AgentOpsTracer().record(rec_b)
+        return AgentRunResult(
+            user_query=user_query,
+            final_answer=verdict.refusal_message,
+            model_used="Guardrail-PreFilter",
+            steps=[st_block],
+            tools_called=[],
+            is_safe_refusal=True,
+            grounding_verified=True,
+            total_latency_ms=total_ms,
+            guardrail_blocked=True,
+            guardrail_category=verdict.category,
+            trace_id=rec_b.trace_id,
+            estimated_cost_idr=0.0,
+        )
+
     bridge = mcp_bridge or MCPToolBridge()
     marker = "[PERTANYAAN TERBARU PENGGUNA]"
     latest_query = user_query.split(marker, 1)[1].strip() if marker in user_query else user_query.strip()
@@ -1049,6 +1094,47 @@ def run_local_mcp_deterministic_agent(
             total_latency_ms=(time.perf_counter() - t0) * 1000.0,
         )
 
+    # 1b. Kueri terlalu pendek / ambigu (mis. 1 kata seperti "del" tanpa kata kerja niat yang jelas)
+    has_route_verb = any(
+        k in q_lower
+        for k in ("rute", "jarak", "bbm", "ongkos", "a*", "antar", "kirim", "ke ", "dari ", "menuju", "menempuh")
+    )
+    if (
+        len(q_words) <= 2
+        and ("PKG-" not in latest_query.upper())
+        and (not has_route_verb)
+        and (not any(k in q_lower for k in ("sop", "aturan", "klaim", "armada", "kurir", "paket", "resi", "komplain", "asuransi")))
+    ):
+        step_no += 1
+        final_msg = (
+            "Pertanyaan Anda masih terlalu singkat atau ambigu (**"
+            + latest_query
+            + "**), sehingga saya perlu kejelasan maksud agar tidak salah mengambil data.\n\n"
+            "**Contoh perintah yang lebih spesifik:**\n"
+            "- *Cek detail paket PKG-030*\n"
+            "- *Hitung rute & biaya BBM motor ke SMA Unggul Del*\n"
+            "- *Berapa batas waktu pengajuan komplain pesanan rusak?*"
+        )
+        st = ThoughtStep(
+            step_number=step_no,
+            thought="Masukan terlalu singkat/ambigu tanpa kata kerja niat logistik yang jelas. Meminta klarifikasi ramah alih-alih menebak.",
+            decision_type="FINAL_ANSWER",
+            latency_ms=3.0,
+        )
+        steps.append(st)
+        if on_step:
+            on_step(st)
+        return AgentRunResult(
+            user_query=user_query,
+            final_answer=final_msg,
+            model_used="Layanan Lokal CERTAN-01",
+            steps=steps,
+            tools_called=[],
+            is_safe_refusal=True,
+            grounding_verified=True,
+            total_latency_ms=(time.perf_counter() - t0) * 1000.0,
+        )
+
     sections: List[str] = []
     used_citations: List[str] = []
     is_refusal = False
@@ -1147,7 +1233,7 @@ def run_local_mcp_deterministic_agent(
             sections.append("### Daftar Kapasitas Armada Depot\n" + "\n".join(lines_fl))
 
     # Estimasi rute & biaya BBM (termasuk penyesuaian otomatis lokasi 'Fly Over')
-    if any(k in q_lower for k in ("rute", "jarak", "bbm", "ongkos", "a*", "fly over", "del")):
+    if any(k in q_lower for k in ("rute", "jarak", "bbm", "ongkos", "a*", "fly over")) or ("del" in q_lower and has_route_verb):
         veh = "mobil_box_kurir" if ("box" in q_lower or (shipment_data and shipment_data["is_bulky"])) else "motor_matik_kurir"
         if "fly over" in q_lower:
             obs_err = exec_tool(
@@ -1511,11 +1597,14 @@ def stream_agent_turn(
 
     sources = extract_grounded_sources(final_result.steps, final_result.used_citations)
     used_cnt = len(final_result.tools_called)
-    phase_done = f"Selesai ({used_cnt} layanan digunakan)" if used_cnt else "Selesai"
+    if getattr(final_result, "guardrail_blocked", False):
+        phase_done = "Proteksi Keamanan Aktif"
+    else:
+        phase_done = f"Selesai ({used_cnt} layanan digunakan)" if used_cnt else "Selesai"
     mcp_html = render_mcp_status_html(tool_states, active_phase=phase_done)
     trace_html = render_reasoning_trace_html(
         final_result.steps,
-        status_line="Selesai",
+        status_line="Diblokir Guardrail" if getattr(final_result, "guardrail_blocked", False) else "Selesai",
         model_used=final_result.model_used,
         total_latency_ms=final_result.total_latency_ms,
     )
@@ -1529,6 +1618,8 @@ def stream_agent_turn(
         f"Selesai dalam **{final_result.total_latency_ms / 1000:.2f} detik**",
         f"{len(final_result.steps)} langkah",
     ]
+    if getattr(final_result, "guardrail_blocked", False):
+        audit_parts.append(f"Proteksi Guardrail aktif ({getattr(final_result, 'guardrail_category', 'BLOCKED')})")
     if final_result.used_citations:
         audit_parts.append(
             f"{len(final_result.used_citations)} sumber terverifikasi"
@@ -1537,7 +1628,7 @@ def stream_agent_turn(
         )
     if final_result.self_correction_succeeded:
         audit_parts.append("Penyesuaian otomatis berhasil")
-    if final_result.is_safe_refusal:
+    if final_result.is_safe_refusal and not getattr(final_result, "guardrail_blocked", False):
         audit_parts.append("Penolakan aman aktif")
     audit_md = "Status: " + " · ".join(audit_parts)
 
@@ -1681,13 +1772,13 @@ def export_session_transcript(
     out_file = target_dir / f"certan01_session_export_{ts}.md"
 
     lines = [
-        "# Riwayat Percakapan Asisten Logistik CERTAN-01\n",
+        "# Riwayat Percakapan Asisten Logistik PARDALANI (CERTAN-01)\n",
         f"- **Waktu Unduh:** {time.strftime('%Y-%m-%d %H:%M:%S')}",
         f"- **Jumlah Pesan:** {len(chat_history)}\n",
         "## Percakapan\n",
     ]
     for msg in chat_history:
-        role = "Pengguna" if msg.get("role") == "user" else "Asisten CERTAN-01"
+        role = "Pengguna" if msg.get("role") == "user" else "Asisten PARDALANI"
         lines.append(f"### {role}\n{normalize_chat_content(msg.get('content', ''))}\n")
 
     if traces_history:

@@ -1527,7 +1527,7 @@ def _build_header_html(
     db_tip = f"Dibaca langsung dari database operasional lokal · sinkron {checked_at}"
     return f"""
     <div class="bento-topbar">
-      <div class="crumb-path"><b>CERTAN-01</b> &nbsp;&middot;&nbsp; {title_txt}</div>
+      <div class="crumb-path"><b>PARDALANI</b> <span style="opacity:.55;font-weight:500;">(CERTAN-01)</span> &nbsp;&middot;&nbsp; {title_txt}</div>
       <div class="top-pills">
         <span class="top-pill" title="{db_tip}"><strong>{overview['shipments_count']}</strong> Paket</span>
         <span class="top-pill" title="{db_tip}"><strong>{overview['couriers_count']}</strong> Kurir</span>
@@ -1569,10 +1569,14 @@ def _build_chat_header_html(
 
 
 def _build_settings_status_html(overview: Dict[str, Any]) -> str:
-    """Merender status koneksi Gemini AI jujur di dalam modal Pengaturan Asisten."""
+    """Merender status koneksi Gemini AI & ringkasan Guardrails/AgentOps jujur di dalam modal Pengaturan."""
+    from certan_01.observability import AgentOpsTracer
+
     glow_cls, conn_lbl, _ = _resolve_live_connection_badge(overview)
     model_name = str(overview.get("configured_model") or "gemini-3.5-flash-lite")
     checked_at = str(overview.get("checked_at") or "-")
+    recent_traces = AgentOpsTracer().read_recent(limit=500)
+    blocked_cnt = sum(1 for t in recent_traces if t.get("guardrail_blocked"))
     return (
         "<div style='background:#F7F7F4;border:1px solid #E6E6DF;border-radius:14px;padding:12px 14px;"
         "font-family:Inter,system-ui,-apple-system,sans-serif;'>"
@@ -1584,6 +1588,12 @@ def _build_settings_status_html(overview: Dict[str, Any]) -> str:
         "</div>"
         f"<div style='font-size:12px;color:#4A4A46;line-height:1.45;'>"
         f"Model aktif: <b style='color:#1F1F1F;'>{model_name}</b> &middot; Sinkron {checked_at}</div>"
+        "<div style='margin-top:8px;padding-top:7px;border-top:1px dashed #DFDFD6;font-size:11.5px;color:#52524D;"
+        "display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;'>"
+        "<span style='display:inline-flex;align-items:center;gap:6px;'>"
+        "<span class='glow-dot glow-green' style='width:6px;height:6px;'></span>Guardrails &amp; AgentOps aktif</span>"
+        f"<span style='color:#6E6E6A;'>{len(recent_traces)} jejak &middot; {blocked_cnt} diblokir</span>"
+        "</div>"
         "</div>"
     )
 
@@ -1605,7 +1615,7 @@ def sync_live_telemetry(
 
 def _rail_logo_html() -> str:
     return """
-    <div class="nav-logo" title="CERTAN-01 Logistics Intelligence">
+    <div class="nav-logo" title="PARDALANI (CERTAN-01) Logistics Intelligence">
       <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
         <rect x="14" y="2" width="17" height="17" rx="4" transform="rotate(45 14 2)" stroke="#1F1F1F" stroke-width="2.4"/>
         <circle cx="14" cy="14" r="3.2" fill="#1F1F1F"/>
@@ -1958,7 +1968,7 @@ def create_dashboard() -> gr.Blocks:
     sample_pkg_choices = [f"PKG-{i:03d}" for i in range(1, 51)]
 
     with gr.Blocks(
-        title="CERTAN-01 — Logistics Intelligence Dashboard",
+        title="PARDALANI (CERTAN-01) — Logistics Intelligence Dashboard",
         analytics_enabled=False,
         fill_width=True,
     ) as demo:

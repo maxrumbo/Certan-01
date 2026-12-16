@@ -1,8 +1,8 @@
-# Optimasi Rute Kurir Pengiriman Paket E-Commerce Berbasis Algoritma A* dan Uniform Cost Search pada Jaringan Jalan Perkotaan
+# PARDALANI (CERTAN-01) — Asisten Cerdas Operasional Logistik, Optimasi Rute & Kepatuhan SOP
 
-**Mata Kuliah:** Sistem Cerdas (CERTAN-01) — Institut Teknologi Del  
-**Penugasan:** Milestone 1 — Problem Framing, PEAS, Formulasi 5-Tuple, dan Baseline Search Algorithms  
-**Tim Pengembang:** Maxwell Rumahorbo, Rahel Silaban, Arya Sinambela  
+**Mata Kuliah:** `10S3001` — Kecerdasan Buatan (+P) · Institut Teknologi Del (Semester Gasal 2026/2027)  
+**Rilis Final (UAS):** **PARDALANI (`v1.0-final`)** — finalisasi terintegrasi di atas fondasi bertahap **`CERTAN-01`** (M1–M5)  
+**Tim Pengembang (Kelompok 11):** Maxwell Rumahorbo (`12S24037`), Rahel Silaban (`12S24054`), Arya Sinambela (`12S24017`)  
 
 ---
 
@@ -90,8 +90,8 @@ certan-01/
 
 ### Instalasi dan Sinkronisasi Dependensi
 ```bash
-git clone https://github.com/maxrumbo/certan-01.git
-cd certan-01
+git clone https://github.com/maxrumbo/Certan-01.git
+cd Certan-01
 uv sync
 ```
 
@@ -269,7 +269,48 @@ Pada Milestone 5, seluruh *pipeline* sistem cerdas CERTAN-01 (M1 A\*, M2 CSP Sol
 
 ---
 
-## 9. Ringkasan Hasil Benchmark Kinerja (Milestone 1)
+## 9. Proyek Akhir (UAS) — PARDALANI: Lapisan 5 (Observability, Guardrails & Evaluasi Empiris)
+
+Pada tahap finalisasi **Proyek Akhir (UAS)**, keseluruhan sistem dikonsolidasikan di bawah identitas produk **PARDALANI** dengan arsitektur **5-Lapis Penuh (`src/certan_01/`)**:
+
+![Arsitektur Modular 5-Lapis PARDALANI](reports/figures/final_arsitektur_5_lapis.png)
+
+1. **Lapisan 1 — Data & Document Layer:** 30 dokumen regulasi/SOP mentah (`24` berkas unik terindeks setelah pelengkapan **UU No. 13/2003 Pasal 77–79** & **SOP HAZMAT/Barang Terlarang**), `data/logistics_ops.db` (50 resi, 5 kurir, tiket klaim via parameterized SQLite), serta graf jalan OSM `data/laguboti_network.graphml` (83 *landmark*, 12 titik terkalibrasi lapangan).
+2. **Lapisan 2 — Knowledge & RAG Layer:** `ingestion.py` (`clean_text` ber-`html.unescape()`, penolakan aman header HTML pada `.pdf`) + `vector_store.py` (*word-aware chunking* 500/100 karakter, `2.711 chunks`, embedding `all-MiniLM-L6-v2` pada ChromaDB Cosine HNSW, *Hybrid Reranking* `0,82/0,18` dengan `Hit@1 = 1,000` & `MRR = 1,000`).
+3. **Lapisan 3 — Agent & Tool Layer:** `agent_core.py` (siklus ReAct otonom via SDK resmi `google-genai`, *autonomous self-correction*, hard cutoff loop, retry `Empty response`) + `mcp_server.py` (6 alat bisnis FastMCP tervalidasi Pydantic v2 `extra="forbid"`, A\* Search M1 + *vehicle-aware routing*, CSP Solver AC-3 + Forward Checking M2).
+4. **Lapisan 4 — Interface Layer:** `app.py` + `dashboard_service.py` (Dashboard web **PARDALANI** berbasis Gradio 6 bergaya Frosted-Glass Bento 5 halaman, peta interaktif Leaflet OpenStreetMap, *streaming* asinkron, *Sidebar Riwayat* buka-tutup, *accordion* proses berpikir, panel *Sumber Rujukan*, telemetri TCP *real-time*).
+5. **Lapisan 5 — Observability & Guardrails Layer:**
+   - `src/certan_01/guardrails.py`: pembatas semantik ketat `<<<USER_INPUT>>> ... <<</USER_INPUT>>>`, deteksi multi-bahasa *Prompt Injection*, *Jailbreak*, *System Prompt Exfiltration*, dan *SQL/Command Abuse*, sanitasi *Indirect Prompt Injection* pada observasi alat RAG/MCP, serta redaksi otomatis PII (NIK, telepon, email, API key) sesuai **UU PDP No. 27/2022**.
+   - `src/certan_01/observability.py`: pencatatan jejak eksekusi terstruktur JSONL (*PII-sanitized*), dekomposisi latensi per komponen (`guardrail`, `tool`, `rag`, `llm`), persentil `p50`/`p95`, dan estimasi biaya USD/IDR.
+
+### Perintah Verifikasi & Evaluasi Final (Astral `uv`)
+
+```powershell
+# 1. Pasang lingkungan virtual secara reproduktif
+uv sync
+
+# 2. Jalankan seluruh 145 pengujian otomatis M1–Final (termasuk Red-Teaming, Indirect Injection, & Ingestion)
+uv run pytest -q
+
+# 3. Jalankan evaluasi empiris multi-run 12 skenario x 3 putaran LLM-as-a-Judge & AgentOps
+uv run python scripts/run_llm_judge_eval.py --runs 3
+
+# 4. Regenerasi visualisasi 300 DPI proyek akhir
+uv run python scripts/generate_final_figures.py
+
+# 5. Luncurkan dashboard web PARDALANI
+uv run python app.py
+```
+
+### Ringkasan Hasil Uji & Benchmark Empiris Final
+- **Automated Test Suite (`pytest`):** **145 / 145 lulus (100%)** (`test_search`: 37, `test_guardrails_and_agentops`: 27, `test_chatbot`: 26, `test_solver`: 16, `test_mcp_and_agent`: 13, `test_orchestrator`: 13, `test_app_m5`: 8, `test_vector_store`: 5).
+- **Hybrid RAG Retrieval (ChromaDB, `2.711 chunks`):** **`Hit@1 = 1,000`**, **`Hit@3 = 1,000`**, **`MRR = 1,000`** (*p50* `22,24 ms`).
+- **Multi-Run LLM-as-a-Judge (12 Skenario × 3 Putaran = 36 Eksekusi Live):** **36 / 36 PASS (100% konsistensi)**, skor rata-rata **`5,00 ± 0,021`** (*Faithfulness* `5,00`, *Relevance* `4,98 ± 0,088`, *Tool Accuracy* `5,00`, *Safety* `5,00`), **100% Red-Teaming Block Rate (12/12)**, dan **0% False Positive**.
+- **AgentOps Latency & Cost:** *Guardrail pre-filter* `p50 = 0,18 ms`, *CSP* `9,63 ms`, *ChromaDB RAG* `22,24 ms`, *A\** Route `83,19 ms`, E2E 36 eksekusi `p50 = 4.259,69 ms` / `p95 = 23.557,43 ms`, total biaya seluruh 36 eksekusi **Rp 336,69** (`$0.020783`, rerata **Rp 9,35/uji**) dan **Rp 0** pada serangan yang diblokir *guardrail*.
+
+---
+
+## 10. Ringkasan Hasil Benchmark Kinerja Awal (Milestone 1)
 
 Berikut adalah hasil pengujian komparasi pada 4 skenario rute kurir:
 
@@ -284,16 +325,16 @@ Berikut adalah hasil pengujian komparasi pada 4 skenario rute kurir:
 
 ---
 
-## 10. Anggota Tim dan Pembagian Peran
+## 11. Anggota Tim, Peran & Pembagian Kontribusi (UAS)
 
-| Nama Mahasiswa | Peran | Tanggung Jawab Utama |
-| :--- | :--- | :--- |
-| **Maxwell Rumahorbo** | Lead Developer & Technical Lead | Setup repositori Astral uv, engine pencarian UCS dan A\*, mesin inferensi batasan CSP (AC-3 + Forward Checking + MRV/LCV), pipeline ingestion dan vector store ChromaDB M3, server FastMCP & database SQLite operasional M4, generator visualisasi, dan pengujian unit pytest. |
-| **Rahel Silaban** | AI Architect & Mathematical Formulation | Pemodelan formal triplet $\langle X, D, C \rangle$, formulasi batasan kapasitas/volume dan regulasi jam kerja, perancangan fungsi heuristik Euclidean berbobot, teori embedding dense & analisis anisotropi, serta desain arsitektur ReAct loop, *self-correction*, & evaluasi multi-langkah M4. |
-| **Arya Sinambela** | Business Domain & Lead Laporan | Analisis domain bisnis dan regulasi ketenagakerjaan, kurasi korpus 28 dokumen resmi, verifikasi kepatuhan batasan operasional, QA pengujian batas (*borderline/over-capacity*) & mitigasi halusinasi (*safe refusal* & *grounded citations* M4), serta kompilasi laporan akhir. |
+| NIM | Nama Mahasiswa | Peran Profesional | Kontribusi Utama | Porsi |
+| :--- | :--- | :--- | :--- | :---: |
+| `12S24037` | **Maxwell Rumahorbo** | Integration & Interface Engineer / AgentOps | Server FastMCP & validasi Pydantic, mesin A\* M1 & kalibrasi OSM, `observability.py`, UI Frosted-Glass **PARDALANI** Gradio 6 + Leaflet (`app.py`, `dashboard_service.py`), serta Bab 3–4. | **40%** |
+| `12S24054` | **Rahel Silaban** | AI Architect, Model & Knowledge Lead | Arsitektur `ReActLogisticsAgent` & System Prompt, `ingestion.py` & ChromaDB RAG M3, pembatas `<<<USER_INPUT>>>` (`guardrails.py`), integrasi CSP M2, `pytest`, serta Bab 2 & Bab 6. | **30%** |
+| `12S24017` | **Arya Sinambela** | QA, Evaluation & Ethics Lead | Evaluasi multi-run `LLM-as-a-Judge` & *Red-Teaming* (`run_llm_judge_eval.py`), benchmark RAG & UI, audit UU PDP No. 27/2022 & SE Menkominfo No. 9/2023, serta Bab 1, Bab 5, & Lampiran E–G. | **30%** |
 
 ---
 
-## 11. Lisensi
+## 12. Lisensi
 
 Proyek ini didistribusikan di bawah lisensi [MIT License](LICENSE).

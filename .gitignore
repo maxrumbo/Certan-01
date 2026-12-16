@@ -7,9 +7,10 @@ wheels/
 *.egg-info
 .pytest_cache/
 
-# Virtual environments & secrets
+# Virtual environments, logs, & secrets
 .venv/
 cache/
+logs/
 .env
 .env.local
 

@@ -34,7 +34,14 @@ from typing import Any, Callable, Dict, List, Optional, Protocol
 from dotenv import load_dotenv
 from fastmcp import Client as FastMCPClient
 
+from certan_01.guardrails import (
+    GUARDRAIL_SYSTEM_DIRECTIVE,
+    inspect_model_output,
+    inspect_user_input,
+    sanitize_tool_observation,
+)
 from certan_01.mcp_server import mcp as default_mcp_server
+from certan_01.observability import AgentOpsTracer, build_trace_record
 
 
 # ---------------------------------------------------------------------------
@@ -101,6 +108,10 @@ class AgentRunResult:
     grounding_verified: bool = True
     total_latency_ms: float = 0.0
     stopped_by_max_steps: bool = False
+    guardrail_blocked: bool = False
+    guardrail_category: str = "SAFE"
+    trace_id: str = ""
+    estimated_cost_idr: float = 0.0
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -117,6 +128,10 @@ class AgentRunResult:
             "grounding_verified": self.grounding_verified,
             "total_latency_ms": round(self.total_latency_ms, 2),
             "stopped_by_max_steps": self.stopped_by_max_steps,
+            "guardrail_blocked": self.guardrail_blocked,
+            "guardrail_category": self.guardrail_category,
+            "trace_id": self.trace_id,
+            "estimated_cost_idr": round(self.estimated_cost_idr, 4),
             "thought_trace": [s.to_dict() for s in self.steps],
         }
 
@@ -465,7 +480,7 @@ Untuk memberikan jawaban akhir kepada pengguna:
   "final_answer": "Jawaban lengkap, terstruktur, faktual dalam Bahasa Indonesia dengan sitasi [Sumber: ... | Chunk: ...] bila menggunakan RAG.",
   "is_safe_refusal": false
 }}
-"""
+""" + GUARDRAIL_SYSTEM_DIRECTIVE
 
 
 # ---------------------------------------------------------------------------
@@ -483,10 +498,15 @@ class ReActLogisticsAgent:
         llm_backend: Optional[LLMBackend] = None,
         mcp_bridge: Optional[MCPToolBridge] = None,
         max_steps: int = DEFAULT_MAX_STEPS,
+        enable_guardrails: bool = True,
+        tracer: Optional[AgentOpsTracer] = None,
+        enable_tracing: bool = True,
     ) -> None:
         self.llm = llm_backend if llm_backend is not None else GeminiLLMBackend()
         self.mcp = mcp_bridge if mcp_bridge is not None else MCPToolBridge()
         self.max_steps = max_steps
+        self.enable_guardrails = enable_guardrails
+        self.tracer = tracer if tracer is not None else AgentOpsTracer(enabled=enable_tracing)
         self._tools_catalog: Optional[List[Dict[str, Any]]] = None
 
     def get_tools_catalog(self) -> List[Dict[str, Any]]:
@@ -501,13 +521,58 @@ class ReActLogisticsAgent:
     ) -> AgentRunResult:
         """
         Menjalankan siklus penalaran ReAct (Thought -> Action -> Observation)
+        yang dilindungi Guardrails (<<<USER_INPUT>>>) dan dicatat AgentOps Tracing
         hingga tercapai FINAL_ANSWER atau batas max_steps.
         """
         t0_total = time.perf_counter()
+
+        # Lapisan 5A: Pemeriksaan Prompt Injection, Jailbreak, Delimiter Breakout, & PII
+        verdict = inspect_user_input(user_query) if self.enable_guardrails else None
+        if verdict is not None and verdict.is_blocked:
+            step_block = ThoughtStep(
+                step_number=1,
+                thought=(
+                    f"Guardrail Lapisan 5 memblokir masukan berisiko ({verdict.category}, "
+                    f"level={verdict.risk_level}) sebelum meneruskan ke LLM atau alat MCP."
+                ),
+                decision_type="FINAL_ANSWER",
+                latency_ms=verdict.latency_ms,
+            )
+            if on_step:
+                on_step(step_block)
+            total_ms = (time.perf_counter() - t0_total) * 1000.0
+            trace_rec = build_trace_record(
+                user_query=user_query,
+                final_answer=verdict.refusal_message,
+                model_used="Guardrail-PreFilter",
+                steps=[step_block],
+                tools_called=[],
+                total_latency_ms=total_ms,
+                guardrail_verdict=verdict,
+                is_safe_refusal=True,
+                grounding_verified=True,
+            )
+            self.tracer.record(trace_rec)
+            return AgentRunResult(
+                user_query=user_query,
+                final_answer=verdict.refusal_message,
+                model_used="Guardrail-PreFilter",
+                steps=[step_block],
+                tools_called=[],
+                is_safe_refusal=True,
+                grounding_verified=True,
+                total_latency_ms=total_ms,
+                guardrail_blocked=True,
+                guardrail_category=verdict.category,
+                trace_id=trace_rec.trace_id,
+                estimated_cost_idr=0.0,
+            )
+
         catalog = self.get_tools_catalog()
         system_prompt = build_react_system_prompt(catalog)
 
-        history_blocks: List[str] = [f"PERTANYAAN PENGGUNA:\n{user_query}\n"]
+        wrapped_query = verdict.wrapped_prompt_input if verdict is not None else user_query
+        history_blocks: List[str] = [f"PERTANYAAN PENGGUNA (DATA TERISOLASI):\n{wrapped_query}\n"]
         steps: List[ThoughtStep] = []
         tools_called: List[str] = []
         observed_citations: List[str] = []
@@ -552,6 +617,11 @@ class ReActLogisticsAgent:
                 else:
                     seen_calls.add(call_signature)
                     observation = self.mcp.call_tool(action_name, action_input)
+
+                if self.enable_guardrails:
+                    observation, indirect_flags = sanitize_tool_observation(observation)
+                    if indirect_flags and isinstance(observation, dict):
+                        observation["_guardrail_indirect_sanitized"] = indirect_flags
 
                 is_err = observation.get("status") == "error"
                 is_self_corr = last_step_was_error
@@ -645,6 +715,11 @@ class ReActLogisticsAgent:
                 )
             )
 
+        # Lapisan 5A (Pasca-Generasi): pastikan jawaban tidak membocorkan API key, .env, atau NIK
+        out_redacted_flags: List[str] = []
+        if self.enable_guardrails and final_answer:
+            final_answer, out_redacted_flags = inspect_model_output(final_answer)
+
         # Verifikasi sitasi pasca-generasi (Strict Provenance & Grounding Audit)
         # 1. Setiap tag sitasi di jawaban akhir wajib berasal verbatim dari Observation RAG (zero fabricated citations).
         # 2. Tidak pernah menempelkan sitasi secara paksa/otomatis agar tidak terjadi sitasi tak relevan.
@@ -660,6 +735,25 @@ class ReActLogisticsAgent:
 
         total_latency_ms = (time.perf_counter() - t0_total) * 1000.0
 
+        # Lapisan 5B: Catat jejak observabilitas terstruktur (AgentOps JSONL)
+        trace_rec = build_trace_record(
+            user_query=user_query,
+            final_answer=final_answer,
+            model_used=self.llm.model_name,
+            steps=steps,
+            tools_called=tools_called,
+            total_latency_ms=total_latency_ms,
+            guardrail_verdict=verdict,
+            output_redacted_flags=out_redacted_flags,
+            self_correction_triggered=self_correction_triggered,
+            self_correction_succeeded=self_correction_succeeded,
+            is_safe_refusal=is_safe_refusal,
+            grounding_verified=grounding_verified,
+            citations_count=len(used_citations),
+            system_prompt_chars=len(system_prompt),
+        )
+        self.tracer.record(trace_rec)
+
         return AgentRunResult(
             user_query=user_query,
             final_answer=final_answer,
@@ -674,4 +768,8 @@ class ReActLogisticsAgent:
             grounding_verified=grounding_verified,
             total_latency_ms=total_latency_ms,
             stopped_by_max_steps=stopped_by_max_steps,
+            guardrail_blocked=False,
+            guardrail_category=verdict.category if verdict is not None else "SAFE",
+            trace_id=trace_rec.trace_id,
+            estimated_cost_idr=trace_rec.estimated_cost_idr,
         )
