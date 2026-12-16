@@ -61,7 +61,7 @@ def test_create_bento_dashboard_and_sidebar_navigation():
     assert isinstance(demo, gr.Blocks)
     ov = get_system_overview()
     header_html = web_app._build_header_html(ov, active_page="overview")
-    assert "CERTAN-01" in header_html
+    assert ("PARDALANI" in header_html or "CERTAN-01" in header_html)
     assert "Ringkasan" in header_html
     assert not EMOJI_PATTERN.search(header_html), "Topbar UI harus bersih tanpa emoji"
 

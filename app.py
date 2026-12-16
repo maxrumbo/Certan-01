@@ -1527,7 +1527,7 @@ def _build_header_html(
     db_tip = f"Dibaca langsung dari database operasional lokal · sinkron {checked_at}"
     return f"""
     <div class="bento-topbar">
-      <div class="crumb-path"><b>PARDALANI</b> <span style="opacity:.55;font-weight:500;">(CERTAN-01)</span> &nbsp;&middot;&nbsp; {title_txt}</div>
+      <div class="crumb-path"><b>PARDALANI</b> &nbsp;&middot;&nbsp; {title_txt}</div>
       <div class="top-pills">
         <span class="top-pill" title="{db_tip}"><strong>{overview['shipments_count']}</strong> Paket</span>
         <span class="top-pill" title="{db_tip}"><strong>{overview['couriers_count']}</strong> Kurir</span>
