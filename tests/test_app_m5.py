@@ -331,3 +331,17 @@ def test_interactive_subsystems_latex_cleanup_and_zero_unhandled_exceptions():
     assert "rute A*" in cleaned
     assert "± 9.4 menit" in cleaned
     assert "Rp 5.876" in cleaned
+
+
+def test_delete_session_in_sidebar():
+    from app import delete_session_in_sidebar
+
+    sessions = [
+        {"id": "sesi_1", "label": "Cek PKG-001", "chat": [{"role": "user", "content": "Cek PKG-001"}]},
+        {"id": "sesi_2", "label": "Resep bolu", "chat": [{"role": "user", "content": "Resep bolu"}]},
+    ]
+    res = delete_session_in_sidebar("sesi_2", "sesi_2", sessions)
+    # Output indices: 0..7 reset chat+export_file, 8 sessions_state, 9 active_sid_state
+    assert res[1] == []
+    assert [s["id"] for s in res[8]] == ["sesi_1"]
+    assert res[9] is None

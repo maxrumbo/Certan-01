@@ -430,7 +430,7 @@ def build_react_system_prompt(tools_catalog: List[Dict[str, Any]]) -> str:
         )
     tools_block = "\n".join(tools_desc_lines)
 
-    return f"""Anda adalah **Agen Cerdas Orkestrasi Logistik Enterprise CERTAN-01** (Koridor Laguboti–Balige, Institut Teknologi Del).
+    return f"""Anda adalah **Agen Cerdas Orkestrasi Logistik Enterprise PARDALANI** (Koridor Laguboti–Balige, Institut Teknologi Del).
 Anda bekerja menggunakan arsitektur **ReAct (Reasoning and Acting)** yang terhubung ke Server **FastMCP** untuk menggabungkan:
 1. Basis Pengetahuan SOP & Regulasi Korpus Internal (ChromaDB RAG — Milestone 3),
 2. Database Operasional Logistik SQLite (resi pengiriman, armada kurir, klaim asuransi),

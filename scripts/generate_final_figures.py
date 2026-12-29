@@ -4,7 +4,7 @@ generate_final_figures.py
 Membangkitkan 3 gambar publikasi ilmiah 300 DPI untuk Laporan Teknis Final (UAS):
   1. `reports/figures/final_arsitektur_5_lapis.png` (Gambar 3.1 Arsitektur Sistem 5-Lapis)
   2. `reports/figures/final_llm_judge_and_redteam.png` (Skor LLM-as-a-Judge 12 Skenario & Red-Teaming)
-  3. `reports/figures/final_agentops_latency_cost.png` (Latensi Komponen p50/p95, Biaya, & 145 Pytest)
+  3. `reports/figures/final_agentops_latency_cost.png` (Latensi Komponen p50/p95, Biaya, & 146 Pytest)
 """
 
 from __future__ import annotations
@@ -324,7 +324,7 @@ def generate_agentops_latency_cost_chart(metrics: Dict) -> Path:
 
     # Panel kanan: Pertumbuhan Kumulatif Automated Pytest M1 -> Final
     stages = ["M1\n(A*/UCS\n+Chat)", "M2\n(+CSP &\nOrch)", "M3\n(+Chroma\nRAG)", "M4\n(+FastMCP\n& ReAct)", "M5\n(+Gradio\nWeb UI)", "UAS\n(+Guard &\nAgentOps)"]
-    added = [63, 29, 5, 13, 8, 27]
+    added = [63, 29, 5, 13, 9, 27]
     cum = np.cumsum(added)
     x = np.arange(len(stages))
     bars = ax2.bar(x, cum, width=0.54, color=["#94A3B8", "#60A5FA", "#34D399", "#818CF8", "#FBBF24", "#262626"], edgecolor="#111827", linewidth=1.0, zorder=3)

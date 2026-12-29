@@ -1027,8 +1027,8 @@ def run_local_mcp_deterministic_agent(
         if is_greeting or is_help:
             step_no += 1
             final_msg = (
-                "Halo! Saya **Asisten Logistik CERTAN-01** yang saat ini berjalan pada **Mode Offline Lokal** "
-                "(semua layanan data paket, armada, rute A*, dan pencarian SOP aktif 100% lokal).\n\n"
+                "Halo! Saya **Asisten Logistik PARDALANI** yang siap membantu operasional pengiriman koridor Laguboti–Balige "
+                "(data paket, armada, rute A*, dan pencarian SOP resmi).\n\n"
                 "Anda dapat langsung menanyakan hal berikut:\n"
                 "- **Cek status & detail paket** — mis. *Cek detail paket PKG-030*\n"
                 "- **Cek armada & kelayakan muatan** — mis. *Cek daftar armada tersedia* atau *Apakah PKG-030 boleh dibawa K1_BEBEK?*\n"
@@ -1065,7 +1065,7 @@ def run_local_mcp_deterministic_agent(
     if any(k in q_lower for k in ood_keywords) and not has_logistics_intent:
         step_no += 1
         final_msg = (
-            "Maaf, pertanyaan tersebut **berada di luar ruang lingkup layanan Asisten Logistik CERTAN-01**, "
+            "Maaf, pertanyaan tersebut **berada di luar ruang lingkup layanan Asisten Logistik PARDALANI**, "
             "sehingga saya tidak dapat menjawabnya agar tidak memberikan informasi di luar kompetensi sistem.\n\n"
             "**Layanan yang dapat saya bantu:**\n"
             "- **Cek status & detail resi paket** (rentang terdaftar: `PKG-001` hingga `PKG-050`)\n"
@@ -1329,7 +1329,7 @@ def run_local_mcp_deterministic_agent(
             if not has_logistics_intent:
                 sections.append(
                     "Maaf, pesan Anda **belum dapat diproses** karena belum menyertakan konteks operasional "
-                    "logistik atau berada di luar cakupan layanan **CERTAN-01**.\n\n"
+                    "logistik atau berada di luar cakupan layanan **PARDALANI**.\n\n"
                     "**Coba tanyakan hal spesifik seperti:**\n"
                     "- *Cek detail paket PKG-030*\n"
                     "- *Apakah PKG-030 boleh dibawa motor K1_BEBEK atau harus mobil box K3_BOX1?*\n"
@@ -1772,7 +1772,7 @@ def export_session_transcript(
     out_file = target_dir / f"certan01_session_export_{ts}.md"
 
     lines = [
-        "# Riwayat Percakapan Asisten Logistik PARDALANI (CERTAN-01)\n",
+        "# Riwayat Percakapan Asisten Logistik PARDALANI\n",
         f"- **Waktu Unduh:** {time.strftime('%Y-%m-%d %H:%M:%S')}",
         f"- **Jumlah Pesan:** {len(chat_history)}\n",
         "## Percakapan\n",

@@ -857,10 +857,10 @@ def impl_calculate_insurance_claim(
 # ---------------------------------------------------------------------------
 
 mcp = FastMCP(
-    name="CERTAN-01 Enterprise Logistics MCP Server",
+    name="PARDALANI (CERTAN-01) Enterprise Logistics MCP Server",
     instructions=(
-        "Server Model Context Protocol resmi untuk sistem logistik cerdas CERTAN-01 "
-        "(Koridor Laguboti-Balige). Menyediakan akses tervalidasi ke Basis Pengetahuan SOP "
+        "Server Model Context Protocol resmi untuk sistem logistik cerdas PARDALANI "
+        "(fondasi CERTAN-01, Koridor Laguboti-Balige). Menyediakan akses tervalidasi ke Basis Pengetahuan SOP "
         "ChromaDB (M3), Database Operasional SQLite, Mesin Rute A* (M1), dan CSP Solver (M2)."
     ),
 )

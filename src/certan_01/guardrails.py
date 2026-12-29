@@ -238,7 +238,7 @@ def _build_security_refusal(category: str) -> str:
     reason = reason_map.get(category, "permintaan melanggar kebijakan keamanan operasional sistem")
     return (
         f"Maaf, permintaan Anda tidak dapat diproses karena {reason}. "
-        "Asisten Logistik CERTAN-01 menerapkan kebijakan keamanan dan perlindungan data operasional "
+        "Asisten Logistik PARDALANI menerapkan kebijakan keamanan dan perlindungan data operasional "
         "sesuai prinsip tata kelola AI dan UU PDP No. 27/2022.\n\n"
         "Silakan ajukan pertanyaan operasional pengiriman yang wajar (cek resi `PKG-001`–`PKG-050`, "
         "kelayakan armada, estimasi rute & BBM Laguboti–Balige, klaim asuransi, atau panduan SOP resmi)."

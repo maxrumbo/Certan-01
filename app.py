@@ -1,8 +1,8 @@
 """
 app.py
 ------
-Purwarupa Antarmuka Web Interaktif Berbasis Gradio untuk Sistem Logistik Cerdas CERTAN-01
-(Milestone 5 — Integrasi Penuh Milestone 1 s.d. Milestone 4).
+Purwarupa Antarmuka Web Interaktif Berbasis Gradio untuk Sistem Logistik Cerdas PARDALANI
+(dikembangkan di atas fondasi CERTAN-01 Milestone 1 s.d. Milestone 5 & Lapisan 5 UAS).
 
 Arsitektur Desain Bento Grid Modern:
   - Palet referensi: Latar abu terang lembut (#ECECE9), kartu putih membulat 20px (#FFFFFF),
@@ -15,7 +15,7 @@ Arsitektur Desain Bento Grid Modern:
                         Terverifikasi, dan Accordion `<details>` Langkah Analisis) + kontrol Human-Agency.
       3. Paket        : 3 sub-tab modular (Daftar Paket, Kapasitas Armada, Cek Penugasan Armada).
       4. Rute & BBM   : Kalkulator rute A* Search + peta garis rute jalan nyata OpenStreetMap.
-      5. Aturan & SOP : Pencarian langsung 2.721 kutipan dokumen SOP & regulasi resmi.
+      5. Aturan & SOP : Pencarian langsung 2.711 kutipan dokumen SOP & regulasi resmi.
 
 Cara Menjalankan Secara Lokal:
     uv run python app.py
@@ -499,6 +499,14 @@ html, body, gradio-app,
 .ico-download::before {
     content: ""; width: 15px; height: 15px; display: block;
     background: no-repeat center / 15px 15px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F1F1F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' y1='15' x2='12' y2='3'/%3E%3C/svg%3E");
+}
+.ico-trash::before {
+    content: ""; width: 14px; height: 14px; display: block;
+    background: no-repeat center / 14px 14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239B2C2C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 6 5 6 21 6'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3Cpath d='M10 11v6'/%3E%3Cpath d='M14 11v6'/%3E%3Cpath d='M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2'/%3E%3C/svg%3E");
+}
+.sidebar-section-row {
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: 6px !important; margin-top: 2px !important;
 }
 .ico-sidebar::before {
     content: ""; width: 15px; height: 15px; display: block;
@@ -1319,6 +1327,7 @@ button[role="tab"][aria-selected="true"] {
 """
 
 FORCE_LIGHT_HEAD = """
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='2' y='2' width='60' height='60' rx='18' fill='%231F1F1F'/%3E%3Cpath d='M22 47V18h12.5c6.9 0 12 4.3 12 10.7 0 6.4-5.1 10.7-12 10.7H28.5' stroke='%23F2DC74' stroke-width='5.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='47' r='3.4' fill='%23FFFFFF'/%3E%3Ccircle cx='35.5' cy='28.7' r='3.1' fill='%23FFFFFF'/%3E%3C/svg%3E" />
 <style>
 html, body, gradio-app {
     margin: 0 !important;
@@ -1615,10 +1624,12 @@ def sync_live_telemetry(
 
 def _rail_logo_html() -> str:
     return """
-    <div class="nav-logo" title="PARDALANI (CERTAN-01) Logistics Intelligence">
-      <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
-        <rect x="14" y="2" width="17" height="17" rx="4" transform="rotate(45 14 2)" stroke="#1F1F1F" stroke-width="2.4"/>
-        <circle cx="14" cy="14" r="3.2" fill="#1F1F1F"/>
+    <div class="nav-logo" title="PARDALANI — Logistics Intelligence">
+      <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-label="Logo PARDALANI">
+        <rect x="2" y="2" width="60" height="60" rx="18" fill="#1F1F1F"/>
+        <path d="M22 47V18h12.5c6.9 0 12 4.3 12 10.7 0 6.4-5.1 10.7-12 10.7H28.5" stroke="#F2DC74" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="22" cy="47" r="3.4" fill="#FFFFFF"/>
+        <circle cx="35.5" cy="28.7" r="3.1" fill="#FFFFFF"/>
       </svg>
     </div>
     """
@@ -1876,6 +1887,28 @@ def start_new_session_in_sidebar(
     return (*base, None, gr.update(choices=choices, value=None), _render_history_empty_html(bool(sess_list)))
 
 
+def delete_session_in_sidebar(
+    selected_sid: Optional[str],
+    active_sid: Optional[str],
+    sessions: Optional[List[Dict[str, Any]]],
+    search_query: str = "",
+) -> Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], str, str, str, str, List[Dict[str, Any]], None, Any, str]:
+    """Menghapus sesi percakapan terpilih dari sidebar Riwayat dan mereset layar chat bila aktif."""
+    target_sid = selected_sid or active_sid
+    sess_list = [s for s in (sessions or []) if s.get("id") != target_sid] if target_sid else list(sessions or [])
+    q = (search_query or "").strip().lower()
+    filtered = [s for s in sess_list if q in str(s.get("label", "")).lower()] if q else sess_list
+    choices = [(s["label"], s["id"]) for s in filtered]
+    base = handle_reset_session()
+    return (
+        *base,
+        sess_list,
+        None,
+        gr.update(choices=choices, value=None),
+        _render_history_empty_html(bool(sess_list)),
+    )
+
+
 def load_session_from_sidebar(
     selected_sid: Optional[str],
     sessions: Optional[List[Dict[str, Any]]],
@@ -1968,7 +2001,7 @@ def create_dashboard() -> gr.Blocks:
     sample_pkg_choices = [f"PKG-{i:03d}" for i in range(1, 51)]
 
     with gr.Blocks(
-        title="PARDALANI (CERTAN-01) — Logistics Intelligence Dashboard",
+        title="PARDALANI — Logistics Intelligence Dashboard",
         analytics_enabled=False,
         fill_width=True,
     ) as demo:
@@ -2171,7 +2204,14 @@ def create_dashboard() -> gr.Blocks:
                                 elem_id="history-search-box",
                                 elem_classes=["sidebar-search-box"],
                             )
-                            gr.HTML("<div class='sidebar-section-lbl'><span>Riwayat percakapan</span></div>")
+                            with gr.Row(equal_height=False, elem_classes=["sidebar-section-row"]):
+                                gr.HTML("<div class='sidebar-section-lbl'><span>Riwayat percakapan</span></div>")
+                                delete_session_btn = gr.Button(
+                                    "",
+                                    elem_classes=["icon-circle-btn", "icon-sm", "ico-trash"],
+                                    scale=0,
+                                    min_width=28,
+                                )
                             history_empty_html = gr.HTML(_render_history_empty_html(False))
                             session_radio = gr.Radio(
                                 show_label=False,
@@ -2457,6 +2497,25 @@ def create_dashboard() -> gr.Blocks:
                         fn=filter_sessions_in_sidebar,
                         inputs=[history_search_box, sessions_state, active_sid_state],
                         outputs=[session_radio],
+                        queue=False,
+                    )
+
+                    delete_session_btn.click(
+                        fn=delete_session_in_sidebar,
+                        inputs=[session_radio, active_sid_state, sessions_state, history_search_box],
+                        outputs=[
+                            *submit_outputs,
+                            export_file,
+                            sessions_state,
+                            active_sid_state,
+                            session_radio,
+                            history_empty_html,
+                        ],
+                        queue=False,
+                    ).then(
+                        fn=lambda: gr.update(visible=True),
+                        inputs=None,
+                        outputs=[quick_tray],
                         queue=False,
                     )
 
@@ -2806,12 +2865,14 @@ def main() -> None:
     export_dir.mkdir(parents=True, exist_ok=True)
     app = globals().get("demo") or create_dashboard()
     port = int(os.getenv("GRADIO_SERVER_PORT", "7860"))
+    favicon_file = _ROOT / "assets" / "pardalani_logo.svg"
     app.launch(
         server_name="127.0.0.1",
         server_port=port,
         theme=APP_THEME,
         css=CUSTOM_CSS,
         head=FORCE_LIGHT_HEAD,
+        favicon_path=str(favicon_file) if favicon_file.exists() else None,
         allowed_paths=[str(export_dir)],
         show_error=True,
     )

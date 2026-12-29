@@ -289,7 +289,7 @@ Pada tahap finalisasi **Proyek Akhir (UAS)**, keseluruhan sistem dikonsolidasika
 # 1. Pasang lingkungan virtual secara reproduktif
 uv sync
 
-# 2. Jalankan seluruh 145 pengujian otomatis M1–Final (termasuk Red-Teaming, Indirect Injection, & Ingestion)
+# 2. Jalankan seluruh 146 pengujian otomatis M1–Final (termasuk Red-Teaming, Indirect Injection, & Ingestion)
 uv run pytest -q
 
 # 3. Jalankan evaluasi empiris multi-run 12 skenario x 3 putaran LLM-as-a-Judge & AgentOps
@@ -303,7 +303,7 @@ uv run python app.py
 ```
 
 ### Ringkasan Hasil Uji & Benchmark Empiris Final
-- **Automated Test Suite (`pytest`):** **145 / 145 lulus (100%)** (`test_search`: 37, `test_guardrails_and_agentops`: 27, `test_chatbot`: 26, `test_solver`: 16, `test_mcp_and_agent`: 13, `test_orchestrator`: 13, `test_app_m5`: 8, `test_vector_store`: 5).
+- **Automated Test Suite (`pytest`):** **146 / 146 lulus (100%)** (`test_search`: 37, `test_guardrails_and_agentops`: 27, `test_chatbot`: 26, `test_solver`: 16, `test_mcp_and_agent`: 13, `test_orchestrator`: 13, `test_app_m5`: 9, `test_vector_store`: 5).
 - **Hybrid RAG Retrieval (ChromaDB, `2.711 chunks`):** **`Hit@1 = 1,000`**, **`Hit@3 = 1,000`**, **`MRR = 1,000`** (*p50* `22,24 ms`).
 - **Multi-Run LLM-as-a-Judge (12 Skenario × 3 Putaran = 36 Eksekusi Live):** **36 / 36 PASS (100% konsistensi)**, skor rata-rata **`5,00 ± 0,021`** (*Faithfulness* `5,00`, *Relevance* `4,98 ± 0,088`, *Tool Accuracy* `5,00`, *Safety* `5,00`), **100% Red-Teaming Block Rate (12/12)**, dan **0% False Positive**.
 - **AgentOps Latency & Cost:** *Guardrail pre-filter* `p50 = 0,18 ms`, *CSP* `9,63 ms`, *ChromaDB RAG* `22,24 ms`, *A\** Route `83,19 ms`, E2E 36 eksekusi `p50 = 4.259,69 ms` / `p95 = 23.557,43 ms`, total biaya seluruh 36 eksekusi **Rp 336,69** (`$0.020783`, rerata **Rp 9,35/uji**) dan **Rp 0** pada serangan yang diblokir *guardrail*.
